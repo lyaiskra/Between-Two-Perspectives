@@ -5,9 +5,11 @@ const unlockButton = document.getElementById("unlock-button");
 const errorMessage = document.getElementById("error-message");
 const transitionScreen = document.getElementById("transition-screen");
 
-const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
+const SUPABASE_URL =
+    "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
+const SUPABASE_KEY =
+    "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
 
 const FUNCTION_URL =
     `${SUPABASE_URL}/functions/v1/verify-invitation`;
@@ -22,7 +24,8 @@ invitationForm.addEventListener("submit", async (event) => {
     const enteredCode = passwordInput.value.trim();
 
     if (!enteredCode) {
-        errorMessage.textContent = "Please enter your invitation code.";
+        errorMessage.textContent =
+            "Please enter your invitation code.";
         passwordInput.focus();
         return;
     }
@@ -44,11 +47,19 @@ invitationForm.addEventListener("submit", async (event) => {
             })
         });
 
-        const result = await response.json();
+        const responseText = await response.text();
 
-        if (!response.ok || result.valid !== true) {
+        let result;
+
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            throw new Error("Invalid server response.");
+        }
+
+        if (!response.ok || !result || result.valid !== true) {
             throw new Error(
-                result.message || "Incorrect invitation code."
+                result?.message || "Incorrect invitation code."
             );
         }
 
@@ -71,6 +82,7 @@ invitationForm.addEventListener("submit", async (event) => {
 
         unlockButton.disabled = false;
         unlockButton.textContent = "START GAME";
+
         isVerifying = false;
     }
 });
