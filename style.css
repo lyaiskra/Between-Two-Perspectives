@@ -24,110 +24,145 @@ body {
     min-height: 100vh;
     min-height: 100dvh;
     overflow: hidden;
-    background: #211D32;
-    font-family: 'VT323', monospace;
+    background: var(--night);
 }
 
-.game {
+.game-screen {
+    position: relative;
     width: 100%;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    display: grid;
+    place-items: center;
 }
 
-.room-scene {
-    position: relative;
-    width: 100%;
-    height: 100%;
+/* ESCENARIO */
+
+.room-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
     background-image: url("invitation.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
 }
 
-/* INTERFAZ SOBRE EL MONITOR */
+/* INTERFAZ SUPERPUESTA */
 
-.invitation-screen {
-    position: absolute;
-    left: 44.8%;
-    top: 39.5%;
-    width: 14.2%;
-    height: 16%;
+.invitation-interface {
+    position: relative;
+    z-index: 1;
+
+    width: min(440px, 88vw);
+    padding: 34px 30px 24px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
 
-    padding: 5px;
     text-align: center;
-    color: var(--cream);
 
-    background: rgba(32, 36, 61, 0.96);
-    border: 3px solid #806B83;
+    background: rgba(32, 36, 61, 0.94);
+
+    border: 4px solid #8DAFB5;
+
     box-shadow:
-        inset 0 0 0 2px #34334F,
-        3px 3px 0 #171522;
+        0 0 0 4px #30334A,
+        8px 8px 0 rgba(20, 20, 35, 0.65);
 
-    overflow: hidden;
+    color: var(--cream);
 }
 
-.game-eyebrow {
+/* TEXTOS */
+
+.eyebrow {
     color: var(--butter);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(4px, 0.42vw, 7px);
-    margin-bottom: 5px;
-}
-
-.invitation-screen h1 {
-    color: var(--cream);
-    font-family: 'Press Start 2P', monospace;
-    font-size: clamp(5px, 0.55vw, 9px);
+    font-size: 9px;
     line-height: 1.8;
-    text-shadow: 2px 2px #72556C;
+    margin-bottom: 22px;
 }
 
-.game-subtitle {
+.invitation-interface h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(15px, 2vw, 21px);
+    line-height: 1.9;
+    color: var(--cream);
+    text-shadow: 3px 3px #72556C;
+}
+
+.subtitle {
+    margin-top: 15px;
     color: var(--sage);
-    font-size: clamp(9px, 0.85vw, 14px);
-    margin-top: 3px;
+    font-family: 'VT323', monospace;
+    font-size: 25px;
 }
 
-.invitation-form {
-    width: 94%;
+/* SEPARADOR PIXELADO */
+
+.pixel-divider {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 24px 0;
+}
+
+.pixel-divider span {
+    width: 7px;
+    height: 7px;
+    background: var(--terracotta);
+}
+
+.pixel-divider span:nth-child(2),
+.pixel-divider span:nth-child(4) {
+    background: var(--butter);
+}
+
+.pixel-divider span:nth-child(3) {
+    width: 11px;
+    height: 11px;
+    background: var(--sage);
+}
+
+/* FORMULARIO */
+
+#invitation-form {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    margin-top: 5px;
+    gap: 12px;
 }
 
-.invitation-form label {
+#invitation-form label {
     color: var(--butter);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(3px, 0.32vw, 6px);
-    line-height: 1.6;
+    font-size: 8px;
+    line-height: 1.8;
 }
 
 #invitation-code {
-    width: 95%;
-    min-width: 0;
-    padding: 4px 3px;
+    width: 100%;
+    padding: 13px 12px;
 
-    color: var(--cream);
     background: #303B59;
-    border: 2px solid var(--sage);
+    color: var(--cream);
+
+    border: 3px solid var(--sage);
     outline: none;
 
     font-family: 'VT323', monospace;
-    font-size: clamp(10px, 0.9vw, 15px);
+    font-size: 23px;
     text-align: center;
 
-    box-shadow: 2px 2px 0 #15192B;
+    box-shadow: 4px 4px 0 #15192B;
 }
 
 #invitation-code::placeholder {
-    color: #C0B8C9;
+    color: #BDB8C5;
 }
 
 #invitation-code:focus {
@@ -136,27 +171,35 @@ body {
 }
 
 #unlock-button {
-    padding: 5px 7px;
-    color: #303047;
+    width: 100%;
+    padding: 15px 10px;
+    margin-top: 5px;
+
     background: var(--butter);
-    border: 2px solid #A97861;
-    box-shadow: 2px 2px 0 #15192B;
+    color: #303047;
+
+    border: 3px solid #A97861;
+    box-shadow: 4px 4px 0 #15192B;
 
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(4px, 0.4vw, 7px);
+    font-size: 10px;
 
     cursor: pointer;
-    transition: transform 0.12s ease;
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+
+#unlock-button span {
+    margin-left: 8px;
 }
 
 #unlock-button:hover {
     background: #F5DFA8;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 
 #unlock-button:active {
-    transform: translateY(2px);
-    box-shadow: none;
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #15192B;
 }
 
 #unlock-button:disabled {
@@ -165,10 +208,18 @@ body {
 }
 
 #error-message {
-    min-height: 8px;
+    min-height: 18px;
     color: #FFC0AF;
-    font-size: clamp(8px, 0.7vw, 12px);
-    line-height: 1.1;
+    font-family: 'VT323', monospace;
+    font-size: 19px;
+}
+
+.footer-note {
+    margin-top: 14px;
+    color: #BDB8C5;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    line-height: 1.8;
 }
 
 /* TRANSICIÓN */
@@ -185,6 +236,7 @@ body {
     background: #211D32;
     opacity: 0;
     visibility: hidden;
+
     transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
@@ -200,7 +252,7 @@ body {
 
 .transition-content p {
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(9px, 1.2vw, 16px);
+    font-size: clamp(9px, 1.5vw, 15px);
     line-height: 2;
 }
 
@@ -217,35 +269,53 @@ body {
         transform: scale(0.8);
         opacity: 0.6;
     }
+
     to {
         transform: scale(1.2);
         opacity: 1;
     }
 }
 
-/* PANTALLAS PEQUEÑAS */
+/* TABLETS Y MÓVILES */
 
-@media (max-width: 700px) {
-    .invitation-screen {
-        left: 39%;
-        top: 37%;
-        width: 22%;
-        height: 20%;
+@media (max-width: 600px) {
+    .invitation-interface {
+        width: min(390px, 88vw);
+        padding: 28px 22px 20px;
     }
 
-    .game-eyebrow {
-        font-size: 4px;
+    .eyebrow {
+        font-size: 7px;
     }
 
-    .invitation-screen h1 {
-        font-size: 5px;
+    .invitation-interface h1 {
+        font-size: clamp(13px, 4vw, 18px);
     }
 
-    .invitation-form label {
-        font-size: 3px;
+    #invitation-form label {
+        font-size: 7px;
     }
 
     #unlock-button {
-        font-size: 4px;
+        font-size: 8px;
+    }
+}
+
+@media (max-height: 550px) {
+    .invitation-interface {
+        padding: 15px 22px 12px;
+        transform: scale(0.85);
+    }
+
+    .eyebrow {
+        margin-bottom: 10px;
+    }
+
+    .pixel-divider {
+        margin: 12px 0;
+    }
+
+    .subtitle {
+        margin-top: 7px;
     }
 }
