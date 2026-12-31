@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
@@ -18,46 +20,51 @@
 
     <main class="game">
 
-        <!-- Ilustración original, sin elementos añadidos -->
-        <div class="room-scene"></div>
+        <section class="room-scene">
 
-        <!-- Interfaz independiente del escenario -->
-        <section class="invitation-interface">
+            <div class="invitation-screen">
 
-            <p class="eyebrow">A SPECIAL INVITATION</p>
+                <p class="game-eyebrow">WELCOME TO</p>
 
-            <h1>
-                Between Two<br>
-                Perspectives
-            </h1>
+                <h1>
+                    Between Two<br>
+                    Perspectives
+                </h1>
 
-            <p class="subtitle">A little world made for two.</p>
+                <p class="game-subtitle">
+                    A little world made for two.
+                </p>
 
-            <form id="invitation-form">
+                <div class="invitation-form">
 
-                <label for="invitation-code">
-                    ENTER YOUR INVITATION CODE
-                </label>
+                    <label for="invitation-code">
+                        ENTER YOUR INVITATION CODE
+                    </label>
 
-                <input
-                    type="password"
-                    id="invitation-code"
-                    placeholder="Type your code..."
-                    autocomplete="off"
-                    required
-                >
+                    <input
+                        type="password"
+                        id="invitation-code"
+                        placeholder="Enter code..."
+                        autocomplete="off"
+                    >
 
-                <button id="unlock-button" type="submit">
-                    START GAME <span>▶</span>
-                </button>
+                    <button id="unlock-button" type="button">
+                        START GAME
+                    </button>
 
-                <p id="error-message" role="alert"></p>
+                    <p id="error-message" role="alert"></p>
 
-            </form>
+                </div>
+
+            </div>
 
         </section>
 
-        <div id="transition-screen" class="transition-screen" aria-hidden="true">
+        <div
+            id="transition-screen"
+            class="transition-screen"
+            aria-hidden="true"
+        >
             <div class="transition-content">
                 <p>YOUR STORY IS WAITING...</p>
                 <span>✦</span>
