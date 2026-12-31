@@ -1,28 +1,27 @@
 
+const invitationForm = document.getElementById("invitation-form");
 const passwordInput = document.getElementById("invitation-code");
 const unlockButton = document.getElementById("unlock-button");
 const errorMessage = document.getElementById("error-message");
 const transitionScreen = document.getElementById("transition-screen");
-const invitationForm = document.getElementById("invitation-form");
 
 const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
 
-const SUPABASE_KEY =
-    "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
+const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
 
 const FUNCTION_URL =
     `${SUPABASE_URL}/functions/v1/verify-invitation`;
 
 let isVerifying = false;
 
-async function verifyInvitation(event) {
-    if (event) event.preventDefault();
+invitationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
     if (isVerifying) return;
 
-    const enteredPassword = passwordInput.value.trim();
+    const enteredCode = passwordInput.value.trim();
 
-    if (!enteredPassword) {
+    if (!enteredCode) {
         errorMessage.textContent = "Please enter your invitation code.";
         passwordInput.focus();
         return;
@@ -41,28 +40,26 @@ async function verifyInvitation(event) {
                 "apikey": SUPABASE_KEY
             },
             body: JSON.stringify({
-                code: enteredPassword
+                code: enteredCode
             })
         });
 
-        const responseText = await response.text();
+        const result = await response.json();
 
-        let result;
-
-        try {
-            result = JSON.parse(responseText);
-        } catch {
-            throw new Error("Invalid server response.");
-        }
-
-        if (!response.ok || !result || result.valid !== true) {
+        if (!response.ok || result.valid !== true) {
             throw new Error(
-                result?.message || "Incorrect invitation code."
+                result.message || "Incorrect invitation code."
             );
         }
 
         unlockButton.textContent = "WELCOME!";
-        startTransition();
+
+        transitionScreen.classList.add("active");
+        transitionScreen.setAttribute("aria-hidden", "false");
+
+        setTimeout(() => {
+            window.location.href = "home.html";
+        }, 3000);
 
     } catch (error) {
         console.error("Invitation verification:", error);
@@ -76,16 +73,4 @@ async function verifyInvitation(event) {
         unlockButton.textContent = "START GAME";
         isVerifying = false;
     }
-}
-
-function startTransition() {
-    transitionScreen.classList.add("active");
-
-    transitionScreen.setAttribute("aria-hidden", "false");
-
-    setTimeout(() => {
-        window.location.href = "home.html";
-    }, 3000);
-}
-
-invitationForm.addEventListener("submit", verifyInvitation);
+});
