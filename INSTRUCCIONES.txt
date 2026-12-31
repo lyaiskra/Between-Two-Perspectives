@@ -1,0 +1,9 @@
+CORRECCIÓN DE REDIRECCIÓN — BETWEEN TWO PERSPECTIVES
+
+Esta entrega está adaptada a la estructura ACTUAL del repositorio: los archivos HTML/CSS/JS de HOME están en la raíz, al mismo nivel que index.html.
+
+Sube/reemplaza en la raíz de GitHub estos archivos: script.js, home.html, home.css, home.js, home.png y seu.png. No muevas home.html a una carpeta. No reemplaces index.html ni style.css.
+
+script.js conserva la verificación del código mediante la función verify-invitation de Supabase y, solo si responde valid:true, redirige a home.html. No hay contraseña nueva.
+
+Comprueba que home.html, home.css, home.js, home.png y seu.png se vean en la raíz del repositorio.
