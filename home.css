@@ -1,0 +1,587 @@
+
+/* ==========================================
+   BETWEEN TWO PERSPECTIVES
+   HOME PAGE
+   2D ILLUSTRATED GAME STYLE
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #f5f0e7;
+    color: #3d493d;
+    font-family: Georgia, serif;
+}
+
+button {
+    font: inherit;
+}
+
+/* ==========================================
+   MAIN SCREEN
+========================================== */
+
+.game-screen {
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 6%;
+    overflow: hidden;
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.game-header {
+    height: 65px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.game-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #485c4b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.game-logo span {
+    color: #b58a68;
+    font-size: 25px;
+}
+
+.player-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 13px 7px 7px;
+    background: #fffdf8;
+    border: 1px solid #e8dfd1;
+    border-radius: 30px;
+}
+
+.profile-avatar {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8d8c6;
+    color: #896b59;
+    font-size: 22px;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-label {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #a18e7a;
+}
+
+.profile-name {
+    font-size: 13px;
+    color: #51483e;
+}
+
+.profile-arrow {
+    color: #8b8878;
+    margin-left: 5px;
+}
+
+/* ==========================================
+   GAME WORLD
+========================================== */
+
+.game-world {
+    position: relative;
+    width: 100%;
+    height: 510px;
+    overflow: hidden;
+    border-radius: 18px;
+    isolation: isolate;
+    background: #b9d5ce;
+    box-shadow: 0 8px 25px #5c6c5418;
+}
+
+/* SKY */
+
+.world-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -5;
+    background: linear-gradient(
+        180deg,
+        #a9cfcb 0%,
+        #d5e2cf 65%,
+        #e9dfbd 100%
+    );
+}
+
+/* SUN */
+
+.sun {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    top: 65px;
+    right: 17%;
+    border-radius: 50%;
+    background: #f6d99b;
+    box-shadow: 0 0 45px #f6d99b88;
+}
+
+/* CLOUDS */
+
+.cloud {
+    position: absolute;
+    width: 100px;
+    height: 28px;
+    border-radius: 30px;
+    background: #f6f2e7;
+    opacity: 0.8;
+}
+
+.cloud::before,
+.cloud::after {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    border-radius: 50%;
+    background: inherit;
+}
+
+.cloud::before {
+    width: 43px;
+    height: 43px;
+    left: 15px;
+}
+
+.cloud::after {
+    width: 32px;
+    height: 32px;
+    right: 15px;
+}
+
+.cloud-one {
+    top: 105px;
+    left: 20%;
+}
+
+.cloud-two {
+    top: 165px;
+    right: 30%;
+    transform: scale(0.7);
+}
+
+/* MOUNTAINS */
+
+.mountain {
+    position: absolute;
+    bottom: 205px;
+    width: 0;
+    height: 0;
+    border-left: 180px solid transparent;
+    border-right: 180px solid transparent;
+    border-bottom: 230px solid #91b5a9;
+}
+
+.mountain-back {
+    left: 22%;
+    border-bottom-color: #9dbdb0;
+}
+
+.mountain-front {
+    right: 12%;
+    bottom: 195px;
+    transform: scale(0.8);
+    border-bottom-color: #83a99a;
+}
+
+/* HILLS */
+
+.world-hills {
+    position: absolute;
+    width: 125%;
+    height: 240px;
+    left: -12%;
+    border-radius: 50% 50% 0 0;
+}
+
+.hill-back {
+    bottom: 55px;
+    z-index: -2;
+    background: #9eb895;
+    transform: rotate(-5deg);
+}
+
+.hill-front {
+    bottom: -75px;
+    z-index: -1;
+    background: #799b76;
+    transform: rotate(4deg);
+}
+
+/* TREES */
+
+.world-trees {
+    position: absolute;
+    bottom: 100px;
+    width: 200px;
+    height: 260px;
+    z-index: 1;
+    background:
+        radial-gradient(ellipse at 50% 20%, #587e60 0 24%, transparent 25%),
+        radial-gradient(ellipse at 25% 38%, #6d936c 0 27%, transparent 28%),
+        radial-gradient(ellipse at 75% 40%, #638762 0 27%, transparent 28%),
+        linear-gradient(90deg, transparent 45%, #846c52 45% 55%, transparent 55%);
+}
+
+.trees-left {
+    left: 2%;
+}
+
+.trees-right {
+    right: 2%;
+    transform: scale(1.15);
+}
+
+/* PATH */
+
+.world-path {
+    position: absolute;
+    z-index: 0;
+    width: 370px;
+    height: 180px;
+    bottom: -105px;
+    left: 45%;
+    transform: translateX(-50%) rotate(-8deg);
+    border-radius: 50%;
+    background: #d8c29b;
+    box-shadow: 0 -8px 0 #c3ad87;
+}
+
+/* FLOWERS */
+
+.world-flowers {
+    position: absolute;
+    bottom: 55px;
+    z-index: 2;
+    color: #f7e8d2;
+    font-size: 23px;
+    letter-spacing: 12px;
+}
+
+.flowers-left {
+    left: 15%;
+}
+
+.flowers-right {
+    right: 13%;
+}
+
+/* ==========================================
+   WELCOME CONTENT
+========================================== */
+
+.welcome-content {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 9%;
+    transform: translateY(-50%);
+    max-width: 460px;
+    padding: 30px;
+    border: 1px solid #ffffff55;
+    border-radius: 14px;
+    background: #f9f4e9dd;
+    backdrop-filter: blur(5px);
+}
+
+.welcome-label {
+    display: block;
+    margin-bottom: 17px;
+    color: #74846d;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+}
+
+.welcome-content h1 {
+    margin-bottom: 17px;
+    color: #405744;
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: normal;
+    line-height: 1.12;
+}
+
+.welcome-content p {
+    max-width: 330px;
+    margin-bottom: 25px;
+    color: #697365;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* START BUTTON */
+
+.start-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 21px;
+    border: 1px solid #526e58;
+    border-radius: 7px;
+    background: #526e58;
+    color: #fffdf6;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.start-button:hover {
+    background: #3f5945;
+    transform: translateY(-3px);
+}
+
+.start-button span {
+    font-size: 17px;
+}
+
+/* WORLD LABELS */
+
+.world-sign {
+    position: absolute;
+    z-index: 3;
+    right: 35px;
+    bottom: 30px;
+    padding: 11px 16px;
+    border: 1px solid #ffffff88;
+    border-radius: 6px;
+    background: #f7f1e4dd;
+    color: #63735d;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+.world-sign span {
+    margin-right: 7px;
+    color: #b58a68;
+}
+
+.world-version {
+    position: absolute;
+    top: 22px;
+    right: 25px;
+    z-index: 3;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+/* ==========================================
+   EXPLORATION AREA
+========================================== */
+
+.exploration-section {
+    padding: 42px 0 30px;
+}
+
+.exploration-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 22px;
+}
+
+.section-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #a28b72;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.exploration-heading h2 {
+    color: #465745;
+    font-size: 25px;
+    font-weight: normal;
+}
+
+.location-count {
+    color: #9d9385;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* LOCATION GRID */
+
+.locations-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.location-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 155px;
+    padding: 21px;
+    border: 1px solid #e7ddce;
+    border-radius: 11px;
+    background: #fffdf8;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.location-item:hover {
+    transform: translateY(-4px);
+    border-color: #a8b49b;
+    background: #fbfaf2;
+    box-shadow: 0 8px 20px #52634c12;
+}
+
+.location-icon {
+    margin-bottom: 16px;
+    color: #9a8065;
+    font-size: 25px;
+}
+
+.location-name {
+    margin-bottom: 7px;
+    color: #4d5948;
+    font-size: 16px;
+}
+
+.location-description {
+    color: #999084;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.location-arrow {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    color: #b4a38f;
+    font-size: 15px;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 25px 0 10px;
+    border-top: 1px solid #e9e0d4;
+    color: #a49a8c;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 850px) {
+
+    .game-screen {
+        padding: 20px 4%;
+    }
+
+    .game-world {
+        height: 470px;
+    }
+
+    .welcome-content {
+        left: 5%;
+        max-width: 400px;
+    }
+
+    .locations-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+
+    .game-header {
+        height: auto;
+    }
+
+    .game-logo {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .profile-details {
+        display: none;
+    }
+
+    .profile-arrow {
+        display: none;
+    }
+
+    .game-world {
+        height: 510px;
+    }
+
+    .welcome-content {
+        left: 5%;
+        right: 5%;
+        padding: 22px;
+    }
+
+    .welcome-content h1 {
+        font-size: 37px;
+    }
+
+    .world-sign {
+        right: 12px;
+        bottom: 15px;
+        font-size: 8px;
+    }
+
+    .exploration-heading h2 {
+        font-size: 20px;
+    }
+
+    .location-item {
+        min-height: 145px;
+        padding: 15px;
+    }
+
+    .game-footer {
+        gap: 15px;
+        font-size: 8px;
+    }
+}
