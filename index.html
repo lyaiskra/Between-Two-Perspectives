@@ -4,58 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Between Two Perspectives</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <main class="game">
-        <section class="room-scene" aria-label="Invitation room">
 
-            <div class="invitation-screen">
-                <p class="game-eyebrow">WELCOME TO</p>
+    <main class="game-screen">
 
-                <h1>
-                    Between Two<br>
-                    Perspectives
-                </h1>
+        <!-- La ilustración es únicamente el escenario -->
+        <div class="room-background"></div>
 
-                <p class="game-subtitle">A little world made for two.</p>
+        <!-- Interfaz del videojuego superpuesta al escenario -->
+        <section class="invitation-interface">
 
-                <form class="invitation-form" id="invitation-form">
-                    <label for="invitation-code">
-                        ENTER YOUR INVITATION CODE
-                    </label>
+            <p class="eyebrow">A SPECIAL INVITATION</p>
 
-                    <input
-                        type="password"
-                        id="invitation-code"
-                        placeholder="Enter code..."
-                        autocomplete="off"
-                    >
+            <h1>
+                Between Two<br>
+                Perspectives
+            </h1>
 
-                    <button id="unlock-button" type="submit">
-                        START GAME
-                    </button>
+            <p class="subtitle">
+                A little world made for two.
+            </p>
 
-                    <p id="error-message" role="alert"></p>
-                </form>
+            <div class="pixel-divider">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
             </div>
+
+            <form id="invitation-form">
+
+                <label for="invitation-code">
+                    ENTER YOUR INVITATION CODE
+                </label>
+
+                <input
+                    type="password"
+                    id="invitation-code"
+                    placeholder="Type your code..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button id="unlock-button" type="submit">
+                    START GAME <span>▶</span>
+                </button>
+
+                <p id="error-message" role="alert"></p>
+
+            </form>
+
+            <p class="footer-note">
+                PRESS START WHEN YOU'RE READY
+            </p>
+
         </section>
 
+        <!-- Transición al entrar al juego -->
         <div id="transition-screen" class="transition-screen" aria-hidden="true">
             <div class="transition-content">
                 <p>YOUR STORY IS WAITING...</p>
                 <span>✦</span>
             </div>
         </div>
+
     </main>
 
     <script src="script.js"></script>
+
 </body>
 </html>
