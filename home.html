@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#30243d">
+  <title>HOME · Between Two Perspectives</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./home.css">
+  <script src="./home.js" defer></script>
+</head>
+<body>
+  <main class="game-home">
+    <section class="beach-scene" aria-label="Beach scene">
+      <div class="scene-overlay" aria-hidden="true"></div>
+
+      <!-- First visit: Seu's introduction. The player must accept Seu to reveal HOME. -->
+      <section class="intro-screen" id="intro-screen" aria-labelledby="intro-title">
+        <article class="intro-card">
+          <p class="eyebrow">A NEW STORY BEGINS</p>
+          <h1 id="intro-title">MEET YOUR CHARACTER</h1>
+
+          <div class="character-info">
+            <div class="character-image">
+              <img src="./seu.png" alt="Seu, the main character, wearing a camouflage military uniform and cap">
+            </div>
+            <div class="character-text">
+              <p class="mini-label">YOUR CHARACTER</p>
+              <h2>SEU</h2>
+              <p id="seu-description">
+                This is Seu. Before your adventure begins, take a moment to meet the character who will accompany you through this story.
+              </p>
+              <p class="note">She will be the main character of your story.</p>
+            </div>
+          </div>
+
+          <button class="pixel-button accept-button" id="accept-seu" type="button">
+            I CHOOSE SEU <span aria-hidden="true">✦</span>
+          </button>
+          <p class="choice-note">Your adventure begins with her.</p>
+        </article>
+      </section>
+
+      <!-- HOME is shown only after the player accepts Seu. LYAISKRA is not a selectable option. -->
+      <section class="home-screen is-hidden" id="home-screen" aria-label="Home screen">
+        <header class="top-bar">
+          <div class="logo-block">
+            <span class="star" aria-hidden="true">✦</span>
+            <div>
+              <p>BETWEEN TWO PERSPECTIVES</p>
+              <h1>HOME</h1>
+            </div>
+          </div>
+          <span class="welcome">WELCOME, SEU ♡</span>
+        </header>
+
+        <div class="welcome-copy">
+          <p class="eyebrow">A LITTLE WORLD MADE FOR TWO</p>
+          <h2>Your story<br>starts here.</h2>
+          <p>There are stories waiting beyond the shore.</p>
+        </div>
+
+        <nav class="main-actions" aria-label="Main navigation">
+          <button class="pixel-button nav-button" type="button" data-note="The interactive newspaper will be built next.">
+            ▤ THE NEWSPAPER
+          </button>
+          <button class="pixel-button nav-button dark-button" type="button" data-note="Your chapters and stories will appear here as they are created.">
+            ✧ STORIES
+          </button>
+        </nav>
+
+        <p class="hint" id="home-hint" aria-live="polite">Choose where your story will take you.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
