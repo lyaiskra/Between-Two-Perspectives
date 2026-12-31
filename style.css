@@ -1,14 +1,14 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap');
-https://github.com/lyaiskra/Between-Two-Perspectives/blob/main/style.css
-:root {
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+/* =====================================
+   PALETTE AND RESET
+===================================== */
 
 :root {
     --cream: #F3EBDD;
     --sage: #A9C5A0;
     --forest: #526B50;
-    --dark-forest: #354936;
     --terracotta: #D99A78;
     --butter: #E9C982;
     --blue: #8DAFB5;
@@ -24,26 +24,30 @@ https://github.com/lyaiskra/Between-Two-Perspectives/blob/main/style.css
     box-sizing: border-box;
 }
 
+html {
+    min-height: 100%;
+}
+
 body {
     min-height: 100vh;
     min-height: 100dvh;
-    overflow: hidden;
+    overflow-x: hidden;
     background: #211D32;
     font-family: 'VT323', monospace;
     image-rendering: pixelated;
 }
+
+/* =====================================
+   GAME CONTAINER
+===================================== */
 
 .game {
     min-height: 100vh;
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 20px;
+    padding: 28px;
 }
-
-/* =================================
-   ROOM SCENE
-================================= */
 
 .room-scene {
     position: relative;
@@ -54,28 +58,24 @@ body {
     border: 8px solid #3C3441;
     box-shadow:
         0 0 0 4px #171522,
-        0 16px 0 #171522,
-        0 25px 55px rgba(0, 0, 0, .45);
+        0 15px 0 #171522,
+        0 25px 60px rgba(0, 0, 0, .45);
 }
 
-/* =================================
-   WALL
-================================= */
+/* =====================================
+   ROOM WALL
+===================================== */
 
 .room-wall {
     position: absolute;
     inset: 0 0 31% 0;
     background-color: #E7D6BB;
     background-image:
-        linear-gradient(rgba(110, 82, 68, .07) 2px, transparent 2px),
-        linear-gradient(90deg, rgba(110, 82, 68, .07) 2px, transparent 2px);
+        linear-gradient(rgba(110, 82, 68, .08) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(110, 82, 68, .08) 2px, transparent 2px);
     background-size: 32px 32px;
     border-bottom: 12px solid #A47B5D;
 }
-
-/* =================================
-   WALL DECORATION
-================================= */
 
 .wall-decoration {
     position: absolute;
@@ -90,9 +90,9 @@ body {
     margin-right: 14px;
 }
 
-/* =================================
+/* =====================================
    WINDOW
-================================= */
+===================================== */
 
 .window {
     position: absolute;
@@ -113,6 +113,7 @@ body {
 
 .window-sky {
     position: relative;
+    width: 100%;
     height: 100%;
     overflow: hidden;
     background: linear-gradient(
@@ -183,9 +184,9 @@ body {
     right: -5%;
 }
 
-/* =================================
+/* =====================================
    WALL SHELF
-================================= */
+===================================== */
 
 .wall-shelf {
     position: absolute;
@@ -253,9 +254,9 @@ body {
         12px -13px 0 -2px #708F68;
 }
 
-/* =================================
-   POSTER
-================================= */
+/* =====================================
+   WALL POSTER
+===================================== */
 
 .room-poster {
     position: absolute;
@@ -282,9 +283,9 @@ body {
     font-size: 18px;
 }
 
-/* =================================
+/* =====================================
    DESK AREA
-================================= */
+===================================== */
 
 .desk-area {
     position: absolute;
@@ -305,9 +306,9 @@ body {
     box-shadow: inset 0 8px 0 #BD9068;
 }
 
-/* =================================
-   COMPUTER
-================================= */
+/* =====================================
+   COMPUTER AND MONITOR
+===================================== */
 
 .computer {
     position: absolute;
@@ -346,6 +347,7 @@ body {
 
 .screen-content {
     position: relative;
+    width: 100%;
     height: 100%;
     padding: 5% 4%;
     display: flex;
@@ -355,7 +357,11 @@ body {
     text-align: center;
     color: var(--cream);
     background:
-        radial-gradient(ellipse at center, rgba(141, 175, 181, .13), transparent 70%),
+        radial-gradient(
+            ellipse at center,
+            rgba(141, 175, 181, .13),
+            transparent 70%
+        ),
         #26384A;
 }
 
@@ -381,9 +387,9 @@ body {
     margin-top: 7px;
 }
 
-/* =================================
+/* =====================================
    INVITATION FORM
-================================= */
+===================================== */
 
 .invitation-form {
     width: 80%;
@@ -456,9 +462,9 @@ body {
     font-size: clamp(10px, 1vw, 14px);
 }
 
-/* =================================
+/* =====================================
    MONITOR DETAILS
-================================= */
+===================================== */
 
 .monitor-frame {
     position: absolute;
@@ -496,9 +502,9 @@ body {
     z-index: 4;
 }
 
-/* =================================
+/* =====================================
    DESK PLANT
-================================= */
+===================================== */
 
 .desk-plant {
     position: absolute;
@@ -531,9 +537,9 @@ body {
         -8px -31px 0 #527A59;
 }
 
-/* =================================
-   BOOKS
-================================= */
+/* =====================================
+   DESK BOOKS
+===================================== */
 
 .desk-books {
     position: absolute;
@@ -564,9 +570,9 @@ body {
     background: #E3C57F;
 }
 
-/* =================================
-   LAMP
-================================= */
+/* =====================================
+   DESK LAMP
+===================================== */
 
 .desk-lamp {
     position: absolute;
@@ -606,9 +612,9 @@ body {
     border: 3px solid #493C35;
 }
 
-/* =================================
+/* =====================================
    SHARK COMPANION
-================================= */
+===================================== */
 
 .shark-companion {
     position: absolute;
@@ -669,9 +675,9 @@ body {
     background: #D99A9A;
 }
 
-/* =================================
+/* =====================================
    DESK FRONT
-================================= */
+===================================== */
 
 .desk-front {
     position: absolute;
@@ -684,13 +690,18 @@ body {
     border-top: 8px solid #C1946A;
     z-index: 4;
     background-image:
-        linear-gradient(90deg, transparent 48%, rgba(54, 36, 28, .1) 50%, transparent 52%);
+        linear-gradient(
+            90deg,
+            transparent 48%,
+            rgba(54, 36, 28, .1) 50%,
+            transparent 52%
+        );
     background-size: 45px 100%;
 }
 
-/* =================================
+/* =====================================
    FLOOR
-================================= */
+===================================== */
 
 .room-floor {
     position: absolute;
@@ -725,9 +736,9 @@ body {
     font-size: 25px;
 }
 
-/* =================================
-   TRANSITION
-================================= */
+/* =====================================
+   TRANSITION SCREEN
+===================================== */
 
 .transition-screen {
     position: fixed;
@@ -774,6 +785,10 @@ body {
     animation: particleMove 6s linear infinite;
 }
 
+/* =====================================
+   ANIMATIONS
+===================================== */
+
 @keyframes particleMove {
     to {
         transform: translateY(-100px);
@@ -790,17 +805,17 @@ body {
     0%, 100% {
         transform: translateY(0);
     }
+
     50% {
         transform: translateY(-5px);
     }
 }
 
-/* =================================
-   RESPONSIVE
-================================= */
+/* =====================================
+   MOBILE
+===================================== */
 
 @media (max-width: 700px) {
-
     .game {
         padding: 8px;
     }
@@ -849,12 +864,11 @@ body {
         left: 3%;
         width: 94%;
     }
-
 }
 
-/* =================================
+/* =====================================
    ACCESSIBILITY
-================================= */
+===================================== */
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -862,300 +876,5 @@ body {
     *::after {
         animation: none !important;
         transition: none !important;
-    }
-}
-
-    --cream: #F3EBDD;
-    --sage: #A9C5A0;
-    --forest: #526B50;
-    --terracotta: #D99A78;
-    --butter: #E9C982;
-    --blue: #8DAFB5;
-    --dark: #211D32;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow: hidden;
-    background: var(--dark);
-    font-family: 'DM Mono', monospace;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* MAIN GAME SCREEN */
-
-.game-container {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    overflow: hidden;
-}
-
-.scene-frame {
-    position: relative;
-
-    width: min(100vw, 177.683vh);
-    aspect-ratio: 1672 / 941;
-
-    flex-shrink: 0;
-    overflow: hidden;
-
-    background-image: url("invitation-room.png");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-}
-
-/* PASSWORD FIELD */
-
-.password-input {
-    position: absolute;
-
-    left: 39.5%;
-    top: 57.1%;
-
-    width: 20.7%;
-    height: 6.2%;
-
-    padding: 0 8px;
-
-    border: none;
-    outline: none;
-    border-radius: 2px;
-
-    background: transparent;
-
-    color: var(--cream);
-
-    font-family: 'DM Mono', monospace;
-    font-size: clamp(9px, 1.1vw, 17px);
-
-    text-align: center;
-
-    z-index: 3;
-}
-
-.password-input::placeholder {
-    color: transparent;
-}
-
-.password-input:focus {
-    outline: 1px solid rgba(233, 201, 130, 0.45);
-    background: rgba(33, 29, 50, 0.18);
-}
-
-/* ENTER BUTTON */
-
-.unlock-button {
-    position: absolute;
-
-    left: 44.6%;
-    top: 66.4%;
-
-    width: 11.1%;
-    height: 6.1%;
-
-    border: none;
-    border-radius: 3px;
-
-    background: transparent;
-
-    color: transparent;
-    font-size: 0;
-
-    cursor: pointer;
-
-    z-index: 4;
-
-    transition: transform 0.15s ease;
-}
-
-.unlock-button:hover {
-    transform: scale(1.05);
-}
-
-.unlock-button:active {
-    transform: scale(0.96);
-}
-
-.unlock-button:disabled {
-    cursor: wait;
-}
-
-/* ERROR MESSAGE */
-
-#error-message {
-    position: absolute;
-
-    top: 73.5%;
-    left: 35%;
-
-    width: 30%;
-
-    text-align: center;
-
-    color: #FFD0C8;
-
-    font-size: clamp(7px, 0.8vw, 12px);
-
-    text-shadow: 1px 1px 3px var(--dark);
-
-    z-index: 5;
-}
-
-/* SCREEN LIGHT */
-
-.screen-glow {
-    position: absolute;
-
-    left: 35%;
-    top: 39%;
-
-    width: 31%;
-    height: 39%;
-
-    pointer-events: none;
-
-    background: rgba(141, 175, 181, 0.035);
-
-    animation: screenPulse 4s ease-in-out infinite;
-}
-
-@keyframes screenPulse {
-    0%, 100% {
-        opacity: 0.25;
-    }
-
-    50% {
-        opacity: 0.9;
-    }
-}
-
-/* TRANSITION SCREEN */
-
-#transition-screen {
-    position: fixed;
-    inset: 0;
-
-    z-index: 20;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: var(--dark);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-        opacity 0.8s ease,
-        visibility 0.8s ease;
-}
-
-#transition-screen.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.transition-message {
-    position: relative;
-    z-index: 2;
-
-    color: var(--cream);
-
-    font-size: clamp(12px, 2vw, 22px);
-    text-align: center;
-
-    animation: messageFloat 2s ease-in-out infinite;
-}
-
-@keyframes messageFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-7px);
-    }
-}
-
-/* PIXEL STARS */
-
-.transition-stars {
-    position: absolute;
-    inset: 0;
-
-    pointer-events: none;
-
-    background-image:
-        radial-gradient(circle, var(--butter) 2px, transparent 3px),
-        radial-gradient(circle, var(--cream) 2px, transparent 3px),
-        radial-gradient(circle, var(--sage) 2px, transparent 3px);
-
-    background-size:
-        95px 95px,
-        145px 145px,
-        190px 190px;
-
-    background-position:
-        0 0,
-        40px 60px,
-        90px 30px;
-
-    animation: starMovement 5s linear infinite;
-}
-
-@keyframes starMovement {
-    from {
-        transform: translateY(0);
-    }
-
-    to {
-        transform: translateY(-95px);
-    }
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-    .scene-frame {
-        width: 100vw;
-    }
-
-    .password-input {
-        font-size: 9px;
-        padding: 0 4px;
-    }
-
-    #error-message {
-        font-size: 7px;
-    }
-}
-
-/* REDUCED MOTION */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
     }
 }
