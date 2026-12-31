@@ -9,7 +9,6 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
@@ -17,12 +16,12 @@
 
 <body>
 
-    <main class="game-screen">
+    <main class="game">
 
-        <!-- La ilustración es únicamente el escenario -->
-        <div class="room-background"></div>
+        <!-- Ilustración original, sin elementos añadidos -->
+        <div class="room-scene"></div>
 
-        <!-- Interfaz del videojuego superpuesta al escenario -->
+        <!-- Interfaz independiente del escenario -->
         <section class="invitation-interface">
 
             <p class="eyebrow">A SPECIAL INVITATION</p>
@@ -32,17 +31,7 @@
                 Perspectives
             </h1>
 
-            <p class="subtitle">
-                A little world made for two.
-            </p>
-
-            <div class="pixel-divider">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
+            <p class="subtitle">A little world made for two.</p>
 
             <form id="invitation-form">
 
@@ -66,13 +55,8 @@
 
             </form>
 
-            <p class="footer-note">
-                PRESS START WHEN YOU'RE READY
-            </p>
-
         </section>
 
-        <!-- Transición al entrar al juego -->
         <div id="transition-screen" class="transition-screen" aria-hidden="true">
             <div class="transition-content">
                 <p>YOUR STORY IS WAITING...</p>
