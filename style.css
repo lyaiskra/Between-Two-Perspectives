@@ -52,7 +52,7 @@ body {
     flex-shrink: 0;
     overflow: hidden;
 
-    background-image: url("assets/invitation-room.png");
+    background-image: url("invitation-room.png");
     background-position: center;
     background-repeat: no-repeat;
     background-size: 100% 100%;
