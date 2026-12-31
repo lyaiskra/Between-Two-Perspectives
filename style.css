@@ -1,21 +1,13 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
-/* =====================================
-   PALETTE AND RESET
-===================================== */
-
 :root {
     --cream: #F3EBDD;
     --sage: #A9C5A0;
     --forest: #526B50;
     --terracotta: #D99A78;
     --butter: #E9C982;
-    --blue: #8DAFB5;
-    --night: #283447;
-    --wood: #956849;
-    --dark-wood: #654632;
-    --outline: #443C3C;
+    --night: #20243D;
 }
 
 * {
@@ -24,732 +16,187 @@
     box-sizing: border-box;
 }
 
-html {
+html,
+body {
+    width: 100%;
     min-height: 100%;
 }
 
 body {
     min-height: 100vh;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow: hidden;
     background: #211D32;
     font-family: 'VT323', monospace;
-    image-rendering: pixelated;
 }
-
-/* =====================================
-   GAME CONTAINER
-===================================== */
 
 .game {
-    min-height: 100vh;
-    min-height: 100dvh;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 28px;
+    overflow: hidden;
 }
+
+/* ROOM BACKGROUND */
 
 .room-scene {
     position: relative;
-    width: min(1100px, 96vw);
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--cream);
-    border: 8px solid #3C3441;
-    box-shadow:
-        0 0 0 4px #171522,
-        0 15px 0 #171522,
-        0 25px 60px rgba(0, 0, 0, .45);
-}
-
-/* =====================================
-   ROOM WALL
-===================================== */
-
-.room-wall {
-    position: absolute;
-    inset: 0 0 31% 0;
-    background-color: #E7D6BB;
-    background-image:
-        linear-gradient(rgba(110, 82, 68, .08) 2px, transparent 2px),
-        linear-gradient(90deg, rgba(110, 82, 68, .08) 2px, transparent 2px);
-    background-size: 32px 32px;
-    border-bottom: 12px solid #A47B5D;
-}
-
-.wall-decoration {
-    position: absolute;
-    left: 8%;
-    top: 12%;
-    color: #C39A70;
-    font-size: 24px;
-}
-
-.decoration-star {
-    display: inline-block;
-    margin-right: 14px;
-}
-
-/* =====================================
-   WINDOW
-===================================== */
-
-.window {
-    position: absolute;
-    top: 10%;
-    left: 9%;
-    width: 23%;
-    height: 43%;
-}
-
-.window-frame {
-    position: absolute;
-    inset: 0;
-    padding: 10px;
-    background: #79563F;
-    border: 5px solid var(--outline);
-    box-shadow: 5px 5px 0 rgba(72, 48, 39, .35);
-}
-
-.window-sky {
-    position: relative;
     width: 100%;
     height: 100%;
-    overflow: hidden;
-    background: linear-gradient(
-        180deg,
-        #344967 0%,
-        #687C91 65%,
-        #D99A78 100%
-    );
-    border: 4px solid #E5C99D;
+    background-image: url("invitation-room.png");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
-.window-sky::before {
-    content: "";
+/* INVITATION INTERFACE */
+
+.invitation-screen {
     position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 23%;
-    background: #536A62;
-    clip-path: polygon(
-        0 100%, 0 65%, 20% 30%,
-        38% 70%, 60% 15%, 80% 65%,
-        100% 35%, 100% 100%
-    );
-}
 
-.moon {
-    position: absolute;
-    width: 34px;
-    height: 34px;
-    top: 15%;
-    right: 15%;
-    background: #F4DFA7;
-    border-radius: 50%;
-    box-shadow: 0 0 18px rgba(244, 223, 167, .5);
-}
+    /* Position over the monitor in the illustration */
+    left: 44.8%;
+    top: 39.5%;
+    width: 14.2%;
+    height: 16%;
 
-.window-star {
-    position: absolute;
-    color: #F8E6B5;
-}
-
-.star-one {
-    top: 20%;
-    left: 20%;
-}
-
-.star-two {
-    top: 48%;
-    left: 65%;
-}
-
-.window-curtain {
-    position: absolute;
-    top: -4%;
-    width: 13%;
-    height: 110%;
-    background: #A66F64;
-    border: 4px solid #795047;
-    z-index: 2;
-}
-
-.curtain-left {
-    left: -5%;
-}
-
-.curtain-right {
-    right: -5%;
-}
-
-/* =====================================
-   WALL SHELF
-===================================== */
-
-.wall-shelf {
-    position: absolute;
-    top: 19%;
-    right: 9%;
-    width: 24%;
-    height: 9%;
-    background: #8C6247;
-    border: 4px solid var(--outline);
-    box-shadow: 0 7px 0 #654632;
-}
-
-.shelf-book {
-    position: absolute;
-    bottom: 100%;
-    width: 12%;
-    height: 75%;
-    border: 3px solid #57433D;
-}
-
-.book-one {
-    left: 10%;
-    background: #A96F62;
-}
-
-.book-two {
-    left: 24%;
-    height: 90%;
-    background: #7F9272;
-}
-
-.book-three {
-    left: 38%;
-    background: #D6AE6D;
-}
-
-.shelf-plant {
-    position: absolute;
-    right: 10%;
-    bottom: 100%;
-    width: 18%;
-    height: 85%;
-}
-
-.shelf-plant::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 15%;
-    width: 70%;
-    height: 48%;
-    background: #C17C68;
-    border: 3px solid #614A3E;
-}
-
-.shelf-plant span {
-    position: absolute;
-    bottom: 42%;
-    left: 42%;
-    width: 16%;
-    height: 65%;
-    background: var(--forest);
-    box-shadow:
-        -13px -7px 0 -2px #708F68,
-        12px -13px 0 -2px #708F68;
-}
-
-/* =====================================
-   WALL POSTER
-===================================== */
-
-.room-poster {
-    position: absolute;
-    right: 13%;
-    top: 39%;
-    width: 15%;
-    height: 26%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    color: #526B50;
-    background: #F3EBDD;
-    border: 5px solid #8B6B55;
-    box-shadow: 5px 5px 0 rgba(67, 49, 41, .2);
-    font-family: 'Press Start 2P', monospace;
-    font-size: clamp(7px, .8vw, 10px);
-    line-height: 1.5;
-}
 
-.room-poster small {
-    color: #D58E79;
-    font-size: 18px;
-}
-
-/* =====================================
-   DESK AREA
-===================================== */
-
-.desk-area {
-    position: absolute;
-    left: 0;
-    bottom: 21%;
-    width: 100%;
-    height: 48%;
-}
-
-.desk {
-    position: absolute;
-    bottom: 0;
-    left: 5%;
-    width: 90%;
-    height: 75%;
-    background: #A87955;
-    border: 5px solid var(--outline);
-    box-shadow: inset 0 8px 0 #BD9068;
-}
-
-/* =====================================
-   COMPUTER AND MONITOR
-===================================== */
-
-.computer {
-    position: absolute;
-    left: 50%;
-    bottom: 13%;
-    transform: translateX(-50%);
-    width: 47%;
-    height: 110%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    z-index: 3;
-}
-
-.monitor {
-    position: relative;
-    width: 100%;
-    height: 76%;
-    padding: 12px;
-    background: #D0B99A;
-    border: 6px solid #55473E;
-    box-shadow:
-        5px 6px 0 #806B57,
-        inset 0 0 0 4px #EAD8B9;
-}
-
-.monitor-screen {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #26384A;
-    border: 5px solid #403B42;
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, .5);
-}
-
-.screen-content {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    padding: 5% 4%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    padding: 4px;
     text-align: center;
     color: var(--cream);
-    background:
-        radial-gradient(
-            ellipse at center,
-            rgba(141, 175, 181, .13),
-            transparent 70%
-        ),
-        #26384A;
+
+    background: rgba(32, 36, 61, 0.96);
+    border: 3px solid #806B83;
+    box-shadow:
+        inset 0 0 0 2px #34334F,
+        3px 3px 0 #171522;
+
+    overflow: hidden;
 }
 
 .game-eyebrow {
     color: var(--butter);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(5px, .65vw, 9px);
-    letter-spacing: 2px;
-    margin-bottom: 13px;
+    font-size: clamp(4px, 0.42vw, 7px);
+    margin-bottom: 5px;
 }
 
-.screen-content h1 {
-    color: #F1D9A7;
+.invitation-screen h1 {
+    color: var(--cream);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(9px, 1.45vw, 19px);
+    font-size: clamp(5px, 0.55vw, 9px);
     line-height: 1.8;
-    text-shadow: 3px 3px 0 #755E53;
+    text-shadow: 2px 2px #72556C;
 }
 
 .game-subtitle {
-    color: #C4D2BD;
-    font-size: clamp(12px, 1.5vw, 19px);
-    margin-top: 7px;
+    color: var(--sage);
+    font-size: clamp(9px, 0.85vw, 14px);
+    margin-top: 3px;
 }
 
-/* =====================================
-   INVITATION FORM
-===================================== */
+/* CODE FORM */
 
 .invitation-form {
-    width: 80%;
-    margin-top: 4%;
+    width: 94%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 4px;
+    margin-top: 5px;
 }
 
 .invitation-form label {
-    color: #E9C982;
+    color: var(--butter);
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(5px, .55vw, 8px);
-    line-height: 1.8;
+    font-size: clamp(3px, 0.32vw, 6px);
+    line-height: 1.6;
 }
 
 #invitation-code {
-    width: 75%;
-    padding: 8px;
-    color: #F3EBDD;
-    background: #34495B;
-    border: 2px solid #A9C5A0;
+    width: 95%;
+    min-width: 0;
+    padding: 4px 3px;
+
+    color: var(--cream);
+    background: #303B59;
+    border: 2px solid var(--sage);
     outline: none;
+
     font-family: 'VT323', monospace;
-    font-size: clamp(13px, 1.3vw, 18px);
+    font-size: clamp(10px, 0.9vw, 15px);
     text-align: center;
-    box-shadow: 3px 3px 0 #192735;
+
+    box-shadow: 2px 2px 0 #15192B;
 }
 
 #invitation-code::placeholder {
-    color: #A8B7B1;
+    color: #C0B8C9;
 }
 
 #invitation-code:focus {
     border-color: var(--butter);
-    background: #3C5364;
+    background: #3C4967;
 }
 
 #unlock-button {
-    padding: 8px 15px;
-    color: #354936;
-    background: #E9C982;
-    border: 3px solid #8B694B;
-    box-shadow: 3px 3px 0 #172431;
+    padding: 5px 7px;
+
+    color: #303047;
+    background: var(--butter);
+    border: 2px solid #A97861;
+    box-shadow: 2px 2px 0 #15192B;
+
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(6px, .65vw, 9px);
+    font-size: clamp(4px, 0.4vw, 7px);
+
     cursor: pointer;
-    transition: transform .12s ease;
+    transition: transform 0.12s ease;
 }
 
 #unlock-button:hover {
-    background: #F4DCA1;
-    transform: translateY(-2px);
+    background: #F5DFA8;
+    transform: translateY(-1px);
 }
 
 #unlock-button:active {
     transform: translateY(2px);
-    box-shadow: 1px 1px 0 #172431;
+    box-shadow: 0 0 0 #15192B;
 }
 
 #unlock-button:disabled {
-    opacity: .6;
+    opacity: 0.65;
     cursor: wait;
 }
 
 #error-message {
-    min-height: 12px;
+    min-height: 8px;
     color: #FFC0AF;
-    font-size: clamp(10px, 1vw, 14px);
+    font-size: clamp(8px, 0.7vw, 12px);
+    line-height: 1.1;
 }
 
-/* =====================================
-   MONITOR DETAILS
-===================================== */
-
-.monitor-frame {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 10%;
-    background: #B79C7D;
-    border-top: 3px solid #EAD8B9;
-}
-
-.monitor-neck {
-    width: 20%;
-    height: 12%;
-    background: #B69A79;
-    border-left: 4px solid #55473E;
-    border-right: 4px solid #55473E;
-}
-
-.monitor-base {
-    width: 42%;
-    height: 7%;
-    background: #D0B99A;
-    border: 4px solid #55473E;
-}
-
-.computer-light {
-    position: absolute;
-    right: 5%;
-    bottom: 27%;
-    width: 8px;
-    height: 8px;
-    background: #A9C5A0;
-    box-shadow: 0 0 9px #A9C5A0;
-    z-index: 4;
-}
-
-/* =====================================
-   DESK PLANT
-===================================== */
-
-.desk-plant {
-    position: absolute;
-    left: 5%;
-    bottom: 100%;
-    width: 10%;
-    height: 35%;
-}
-
-.plant-pot {
-    position: absolute;
-    bottom: 0;
-    left: 15%;
-    width: 70%;
-    height: 50%;
-    background: #C77F69;
-    border: 4px solid #59483F;
-}
-
-.plant-leaves {
-    position: absolute;
-    bottom: 42%;
-    left: 42%;
-    width: 17%;
-    height: 65%;
-    background: #527A59;
-    box-shadow:
-        -14px -12px 0 #71966A,
-        13px -19px 0 #71966A,
-        -8px -31px 0 #527A59;
-}
-
-/* =====================================
-   DESK BOOKS
-===================================== */
-
-.desk-books {
-    position: absolute;
-    left: 19%;
-    bottom: 100%;
-    width: 13%;
-    height: 13%;
-}
-
-.desk-books div {
-    position: absolute;
-    bottom: 0;
-    height: 33%;
-    width: 100%;
-    border: 3px solid #56443A;
-    background: #8D9E7D;
-}
-
-.desk-books div:nth-child(2) {
-    bottom: 33%;
-    width: 90%;
-    background: #D89B7D;
-}
-
-.desk-books div:nth-child(3) {
-    bottom: 66%;
-    width: 82%;
-    background: #E3C57F;
-}
-
-/* =====================================
-   DESK LAMP
-===================================== */
-
-.desk-lamp {
-    position: absolute;
-    right: 6%;
-    bottom: 100%;
-    width: 12%;
-    height: 55%;
-}
-
-.lamp-shade {
-    position: absolute;
-    top: 0;
-    left: 10%;
-    width: 80%;
-    height: 38%;
-    background: #E5C47D;
-    border: 4px solid #58483C;
-    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
-}
-
-.lamp-neck {
-    position: absolute;
-    top: 35%;
-    left: 45%;
-    width: 10%;
-    height: 45%;
-    background: #795D49;
-}
-
-.lamp-base {
-    position: absolute;
-    bottom: 0;
-    left: 15%;
-    width: 70%;
-    height: 15%;
-    background: #795D49;
-    border: 3px solid #493C35;
-}
-
-/* =====================================
-   SHARK COMPANION
-===================================== */
-
-.shark-companion {
-    position: absolute;
-    right: 25%;
-    bottom: 100%;
-    width: 10%;
-    height: 30%;
-    animation: sharkBounce 3s ease-in-out infinite;
-}
-
-.shark-body {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 75%;
-    background: #8DAFB5;
-    border: 4px solid #3F5660;
-    border-radius: 45% 45% 35% 35%;
-    box-shadow: inset -8px -7px 0 #668E99;
-}
-
-.shark-fin {
-    position: absolute;
-    top: 0;
-    left: 35%;
-    width: 30%;
-    height: 35%;
-    background: #719AA4;
-    border: 3px solid #3F5660;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-
-.shark-face {
-    position: absolute;
-    left: 15%;
-    top: 40%;
-    width: 70%;
-    height: 35%;
-}
-
-.shark-eye {
-    position: absolute;
-    top: 0;
-    right: 18%;
-    width: 5px;
-    height: 5px;
-    background: #283447;
-    box-shadow: 0 0 0 2px #D7E6DC;
-}
-
-.shark-cheek {
-    position: absolute;
-    bottom: 0;
-    left: 15%;
-    width: 9px;
-    height: 5px;
-    background: #D99A9A;
-}
-
-/* =====================================
-   DESK FRONT
-===================================== */
-
-.desk-front {
-    position: absolute;
-    bottom: 0;
-    left: 5%;
-    width: 90%;
-    height: 25%;
-    background: #80583E;
-    border: 5px solid #493A34;
-    border-top: 8px solid #C1946A;
-    z-index: 4;
-    background-image:
-        linear-gradient(
-            90deg,
-            transparent 48%,
-            rgba(54, 36, 28, .1) 50%,
-            transparent 52%
-        );
-    background-size: 45px 100%;
-}
-
-/* =====================================
-   FLOOR
-===================================== */
-
-.room-floor {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 21%;
-    background: #9C765D;
-    border-top: 8px solid #6F5143;
-    background-image:
-        linear-gradient(rgba(66, 45, 37, .12) 2px, transparent 2px),
-        linear-gradient(90deg, rgba(66, 45, 37, .12) 2px, transparent 2px);
-    background-size: 48px 32px;
-}
-
-.floor-rug {
-    position: absolute;
-    left: 28%;
-    bottom: 9%;
-    width: 44%;
-    height: 42%;
-    background: #B9786D;
-    border: 6px solid #825A55;
-    box-shadow: inset 0 0 0 5px #D59B82;
-}
-
-.floor-decoration {
-    position: absolute;
-    left: 48%;
-    bottom: 15%;
-    color: #F1D9A7;
-    font-size: 25px;
-}
-
-/* =====================================
-   TRANSITION SCREEN
-===================================== */
+/* TRANSITION */
 
 .transition-screen {
     position: fixed;
     inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    background: #26384A;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #211D32;
     opacity: 0;
     visibility: hidden;
-    transition: opacity .7s ease, visibility .7s ease;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
 .transition-screen.active {
@@ -758,123 +205,59 @@ body {
 }
 
 .transition-content {
-    position: relative;
-    z-index: 2;
-    color: var(--cream);
     text-align: center;
+    color: var(--cream);
+}
+
+.transition-content p {
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(9px, 1.5vw, 16px);
+    font-size: clamp(9px, 1.2vw, 16px);
     line-height: 2;
-    animation: messageFloat 2s ease-in-out infinite;
 }
 
 .transition-content span {
-    display: block;
+    display: inline-block;
+    margin-top: 20px;
     color: var(--butter);
-    font-size: 30px;
+    font-size: 32px;
+    animation: sparkle 1s infinite alternate;
 }
 
-.transition-particles {
-    position: absolute;
-    inset: 0;
-    background-image:
-        radial-gradient(#E9C982 2px, transparent 3px),
-        radial-gradient(#A9C5A0 2px, transparent 3px),
-        radial-gradient(#F3EBDD 2px, transparent 3px);
-    background-size: 100px 100px, 140px 140px, 180px 180px;
-    animation: particleMove 6s linear infinite;
-}
+@keyframes sparkle {
+    from {
+        transform: scale(0.8);
+        opacity: 0.6;
+    }
 
-/* =====================================
-   ANIMATIONS
-===================================== */
-
-@keyframes particleMove {
     to {
-        transform: translateY(-100px);
+        transform: scale(1.2);
+        opacity: 1;
     }
 }
 
-@keyframes messageFloat {
-    50% {
-        transform: translateY(-7px);
-    }
-}
-
-@keyframes sharkBounce {
-    0%, 100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-5px);
-    }
-}
-
-/* =====================================
-   MOBILE
-===================================== */
+/* SMALL SCREENS */
 
 @media (max-width: 700px) {
-    .game {
-        padding: 8px;
+    .invitation-screen {
+        left: 39%;
+        top: 37%;
+        width: 22%;
+        height: 20%;
     }
 
-    .room-scene {
-        width: 100%;
-        aspect-ratio: 4 / 5;
+    .game-eyebrow {
+        font-size: 4px;
     }
 
-    .room-wall {
-        inset: 0 0 31% 0;
+    .invitation-screen h1 {
+        font-size: 5px;
     }
 
-    .window {
-        left: 5%;
-        width: 27%;
+    .invitation-form label {
+        font-size: 3px;
     }
 
-    .wall-shelf {
-        right: 5%;
-        width: 26%;
-    }
-
-    .room-poster {
-        right: 7%;
-    }
-
-    .computer {
-        width: 65%;
-    }
-
-    .screen-content h1 {
-        font-size: clamp(8px, 2vw, 13px);
-    }
-
-    .invitation-form {
-        width: 90%;
-    }
-
-    .desk {
-        left: 3%;
-        width: 94%;
-    }
-
-    .desk-front {
-        left: 3%;
-        width: 94%;
-    }
-}
-
-/* =====================================
-   ACCESSIBILITY
-===================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
+    #unlock-button {
+        font-size: 4px;
     }
 }
