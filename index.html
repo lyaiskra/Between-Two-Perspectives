@@ -5,8 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Between Two Perspectives</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,197 +18,55 @@
 
     <main class="game">
 
-        <!-- GAME SCENE -->
+        <section class="room-scene" aria-label="Invitation room">
 
-        <section class="room-scene">
+            <div class="invitation-screen">
 
-            <!-- ROOM BACKGROUND -->
+                <p class="game-eyebrow">WELCOME TO</p>
 
-            <div class="room-wall">
+                <h1>
+                    Between Two<br>
+                    Perspectives
+                </h1>
 
-                <div class="wall-decoration">
-                    <span class="decoration-star">✦</span>
-                    <span class="decoration-star">✧</span>
-                </div>
+                <p class="game-subtitle">
+                    A little world made for two.
+                </p>
 
-                <!-- WINDOW -->
+                <div class="invitation-form">
 
-                <div class="window">
+                    <label for="invitation-code">
+                        ENTER YOUR INVITATION CODE
+                    </label>
 
-                    <div class="window-frame">
-                        <div class="window-sky">
-                            <span class="moon"></span>
-                            <span class="window-star star-one">✦</span>
-                            <span class="window-star star-two">✧</span>
-                        </div>
-                    </div>
+                    <input
+                        type="password"
+                        id="invitation-code"
+                        placeholder="Enter code..."
+                        autocomplete="off"
+                    >
 
-                    <div class="window-curtain curtain-left"></div>
-                    <div class="window-curtain curtain-right"></div>
+                    <button id="unlock-button" type="button">
+                        START GAME
+                    </button>
 
-                </div>
+                    <p id="error-message" role="alert"></p>
 
-                <!-- WALL SHELF -->
-
-                <div class="wall-shelf">
-
-                    <div class="shelf-book book-one"></div>
-                    <div class="shelf-book book-two"></div>
-                    <div class="shelf-book book-three"></div>
-
-                    <div class="shelf-plant">
-                        <span></span>
-                    </div>
-
-                </div>
-
-                <!-- POSTER -->
-
-                <div class="room-poster">
-                    <span>TAKE</span>
-                    <span>YOUR</span>
-                    <span>TIME</span>
-                    <small>♡</small>
-                </div>
-
-            </div>
-
-            <!-- DESK AREA -->
-
-            <div class="desk-area">
-
-                <div class="desk">
-
-                    <!-- COMPUTER -->
-
-                    <div class="computer">
-
-                        <div class="monitor">
-
-                            <div class="monitor-screen">
-
-                                <div class="screen-content">
-
-                                    <p class="game-eyebrow">
-                                        WELCOME TO
-                                    </p>
-
-                                    <h1>
-                                        Between Two<br>
-                                        Perspectives
-                                    </h1>
-
-                                    <p class="game-subtitle">
-                                        A little world made for two.
-                                    </p>
-
-                                    <div class="invitation-form">
-
-                                        <label for="invitation-code">
-                                            ENTER YOUR INVITATION CODE
-                                        </label>
-
-                                        <input
-                                            type="password"
-                                            id="invitation-code"
-                                            placeholder="Your secret code..."
-                                            autocomplete="off"
-                                        >
-
-                                        <button
-                                            id="unlock-button"
-                                            type="button"
-                                        >
-                                            START GAME
-                                        </button>
-
-                                        <p
-                                            id="error-message"
-                                            role="alert"
-                                        ></p>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="monitor-frame"></div>
-
-                        </div>
-
-                        <div class="monitor-neck"></div>
-                        <div class="monitor-base"></div>
-
-                        <div class="computer-light"></div>
-
-                    </div>
-
-                    <!-- DESK OBJECTS -->
-
-                    <div class="desk-plant">
-                        <div class="plant-leaves"></div>
-                        <div class="plant-pot"></div>
-                    </div>
-
-                    <div class="desk-books">
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                    </div>
-
-                    <div class="desk-lamp">
-                        <div class="lamp-shade"></div>
-                        <div class="lamp-neck"></div>
-                        <div class="lamp-base"></div>
-                    </div>
-
-                    <div class="shark-companion">
-
-                        <div class="shark-fin"></div>
-                        <div class="shark-body"></div>
-                        <div class="shark-face">
-                            <span class="shark-eye"></span>
-                            <span class="shark-cheek"></span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="desk-front"></div>
-
-            </div>
-
-            <!-- ROOM FLOOR -->
-
-            <div class="room-floor">
-
-                <div class="floor-rug"></div>
-
-                <div class="floor-decoration">
-                    <span>♡</span>
                 </div>
 
             </div>
 
         </section>
 
-        <!-- TRANSITION -->
-
         <div
             id="transition-screen"
             class="transition-screen"
             aria-hidden="true"
         >
-
-            <div class="transition-particles"></div>
-
             <div class="transition-content">
                 <p>YOUR STORY IS WAITING...</p>
                 <span>✦</span>
             </div>
-
         </div>
 
     </main>
