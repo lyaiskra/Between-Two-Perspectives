@@ -1,126 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Between Two Perspectives</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <main id="app">
+    <main class="game-container">
 
-        <!-- BACKGROUND SCENE -->
-        <div class="room-scene">
+        <section class="scene-frame">
 
-            <div class="window">
-                <div class="window-sky"></div>
-                <div class="window-hill"></div>
-                <div class="window-hill hill-two"></div>
-            </div>
+            <input
+                type="password"
+                id="invitation-code"
+                class="password-input"
+                placeholder="Enter your code"
+                aria-label="Invitation password"
+                autocomplete="off"
+            >
 
-            <div class="room-glow"></div>
+            <button
+                id="unlock-button"
+                class="unlock-button"
+                type="button"
+            >
+                Enter
+            </button>
 
-            <div class="plant plant-left">
-                <span></span><span></span><span></span>
-                <span></span><span></span>
-            </div>
+            <p id="error-message" role="alert"></p>
 
-            <div class="plant plant-right">
-                <span></span><span></span><span></span>
-                <span></span><span></span>
-            </div>
+            <div class="screen-glow"></div>
 
-            <!-- COMPUTER -->
-            <section class="computer">
-
-                <div class="monitor">
-
-                    <div class="monitor-frame">
-
-                        <div class="screen">
-
-                            <div class="screen-content">
-
-                                <p class="screen-label">
-                                    A LITTLE WORLD MADE FOR TWO
-                                </p>
-
-                                <h1>
-                                    Between Two<br>
-                                    Perspectives
-                                </h1>
-
-                                <p class="screen-description">
-                                    A story waiting to be discovered.
-                                </p>
-
-                                <div class="access-box">
-
-                                    <label for="invitation-code">
-                                        YOUR INVITATION CODE
-                                    </label>
-
-                                    <input
-                                        type="password"
-                                        id="invitation-code"
-                                        placeholder="Enter your code"
-                                        autocomplete="off"
-                                    >
-
-                                    <button id="unlock-button" type="button">
-                                        Enter the world
-                                        <span>→</span>
-                                    </button>
-
-                                    <p id="error-message" role="alert"></p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="monitor-bottom">
-                        <div class="monitor-brand">BTP</div>
-                        <div class="monitor-light"></div>
-                    </div>
-
-                    <div class="monitor-neck"></div>
-                    <div class="monitor-base"></div>
-
-                </div>
-
-                <div class="keyboard">
-                    <div class="keyboard-keys"></div>
-                </div>
-
-                <div class="desk"></div>
-
-            </section>
-
-            <div class="room-floor"></div>
-
-        </div>
-
-        <!-- TRANSITION -->
-        <div id="transition-screen" aria-hidden="true">
-            <div class="transition-message">
-                <span>✦</span>
-                <p>Something beautiful is waiting...</p>
-            </div>
-
-            <div class="leaves-container" id="leaves-container"></div>
-        </div>
+        </section>
 
     </main>
+
+    <div id="transition-screen" aria-hidden="true">
+        <div class="transition-stars"></div>
+
+        <p class="transition-message">
+            A little world is waiting...
+        </p>
+    </div>
 
     <script src="script.js"></script>
 
