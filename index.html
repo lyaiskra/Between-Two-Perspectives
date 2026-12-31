@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,13 +14,10 @@
 </head>
 
 <body>
-
     <main class="game">
-
         <section class="room-scene" aria-label="Invitation room">
 
             <div class="invitation-screen">
-
                 <p class="game-eyebrow">WELCOME TO</p>
 
                 <h1>
@@ -29,12 +25,9 @@
                     Perspectives
                 </h1>
 
-                <p class="game-subtitle">
-                    A little world made for two.
-                </p>
+                <p class="game-subtitle">A little world made for two.</p>
 
-                <div class="invitation-form">
-
+                <form class="invitation-form" id="invitation-form">
                     <label for="invitation-code">
                         ENTER YOUR INVITATION CODE
                     </label>
@@ -46,32 +39,23 @@
                         autocomplete="off"
                     >
 
-                    <button id="unlock-button" type="button">
+                    <button id="unlock-button" type="submit">
                         START GAME
                     </button>
 
                     <p id="error-message" role="alert"></p>
-
-                </div>
-
+                </form>
             </div>
-
         </section>
 
-        <div
-            id="transition-screen"
-            class="transition-screen"
-            aria-hidden="true"
-        >
+        <div id="transition-screen" class="transition-screen" aria-hidden="true">
             <div class="transition-content">
                 <p>YOUR STORY IS WAITING...</p>
                 <span>✦</span>
             </div>
         </div>
-
     </main>
 
     <script src="script.js"></script>
-
 </body>
 </html>
