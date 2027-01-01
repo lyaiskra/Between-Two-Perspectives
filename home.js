@@ -1,44 +1,70 @@
 
 (() => {
   "use strict";
+
   const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
   const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
-  const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+
+  const previewMode =
+    new URLSearchParams(location.search).get("preview") === "1";
+
   const introScreen = document.getElementById("intro-screen");
   const homeScreen = document.getElementById("home-screen");
   const acceptButton = document.getElementById("accept-seu");
   const homeHint = document.getElementById("home-hint");
+
   const openProfile = document.getElementById("open-profile");
   const backdrop = document.getElementById("profile-backdrop");
   const closeProfile = document.getElementById("close-profile");
   const logoutButton = document.getElementById("player-logout");
   const profileStatus = document.getElementById("profile-status");
+
   const giftButton = document.getElementById("new-year-gift");
   const giftBackdrop = document.getElementById("gift-backdrop");
   const closeGift = document.getElementById("close-gift");
   const collectGiftButton = document.getElementById("collect-gift");
   const giftStatus = document.getElementById("gift-status");
+
   const momentsBackdrop = document.getElementById("moments-backdrop");
   const openMoments = document.getElementById("open-special-moments");
   const closeMoments = document.getElementById("close-moments");
   const momentsList = document.getElementById("moments-list");
+
   const openNewspaper = document.getElementById("open-newspaper");
   const newspaperBackdrop = document.getElementById("newspaper-backdrop");
   const closeNewspaper = document.getElementById("close-newspaper");
+
   const openStories = document.getElementById("open-stories");
   const comingSoonBackdrop = document.getElementById("coming-soon-backdrop");
   const closeComingSoon = document.getElementById("close-coming-soon");
   const comingSoonOk = document.getElementById("coming-soon-ok");
+
   let navigationReturnFocus = null;
+  let giftReturnFocus = null;
+
   const ACCEPTED_KEY = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
-  const EVENT_RECORD = { id: EVENT_ID, title: "A New Year's Letter", image: "new-year-letter.png", collected_at: null };
-  if (!introScreen || !homeScreen || !acceptButton || !homeHint) return;
 
-  // Preview deliberately does not initialize Supabase or touch player data.
-  const client = !previewMode && window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-  });
+  const EVENT_RECORD = {
+    id: EVENT_ID,
+    title: "A New Year's Letter",
+    image: "new-year-letter.png",
+    collected_at: null
+  };
+
+  if (!introScreen || !homeScreen || !acceptButton || !homeHint) {
+    return;
+  }
+
+  const client = !previewMode &&
+    window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    });
+
   let currentUser = null;
   let progressData = {};
   let previewCollected = false;
@@ -46,42 +72,55 @@
   let progressReady = previewMode;
   let giftRevealTimer = null;
   let giftRevealScheduled = false;
-  let giftRevealElapsed = false;
-  let giftReturnFocus = null;
 
   if (previewMode) {
     document.body.classList.add("preview-mode");
     document.getElementById("preview-banner")?.classList.remove("is-hidden");
     logoutButton?.classList.add("is-hidden");
-    if (profileStatus) profileStatus.textContent = "Preview only — this is not SEU’s saved account.";
+
+    if (profileStatus) {
+      profileStatus.textContent =
+        "Preview only — this is not SEU’s saved account.";
+    }
+  }
+
+  function isGiftCollected() {
+    return previewMode
+      ? previewCollected
+      : (progressData.special_moments || []).some(
+          item => item.id === EVENT_ID
+        );
   }
 
   function showHomeEvent() {
     if (!giftButton) return;
-    const collected = previewMode ? previewCollected : (progressData.special_moments || []).some(item => item.id === EVENT_ID);
-    giftButton.classList.toggle("is-hidden", !homeIsVisible || !giftRevealElapsed || collected);
+
+    giftButton.classList.toggle(
+      "is-hidden",
+      !homeIsVisible || !progressReady || isGiftCollected() ||
+      !giftBackdrop?.classList.contains("is-hidden")
+    );
   }
 
   function scheduleHomeEvent() {
     showHomeEvent();
 
-    if (!homeIsVisible || giftRevealScheduled) return;
+    if (!homeIsVisible || !progressReady || giftRevealScheduled) return;
+    if (isGiftCollected()) return;
 
-    const collected = previewMode ? previewCollected : (progressData.special_moments || []).some(item => item.id === EVENT_ID);
-    if (collected) return;
-
-    // Reveal after the HOME entrance, even if the progress request is delayed or unavailable.
     giftRevealScheduled = true;
 
     giftRevealTimer = setTimeout(() => {
-      giftRevealElapsed = true;
-      showHomeEvent();
+      if (homeIsVisible && progressReady) {
+        showHomeEvent();
+      }
     }, 2200);
   }
 
   function revealHome() {
     introScreen.classList.add("is-hidden");
     homeScreen.classList.remove("is-hidden");
+
     homeIsVisible = true;
     scheduleHomeEvent();
   }
@@ -90,37 +129,50 @@
     if (!previewMode) {
       try {
         localStorage.setItem(ACCEPTED_KEY, "yes");
-      } catch (e) {
-        console.warn(e);
+      } catch (error) {
+        console.warn(error);
       }
     }
+
     revealHome();
   });
 
   function showNewspaper() {
     navigationReturnFocus = openNewspaper;
+
     newspaperBackdrop?.classList.remove("is-hidden");
     newspaperBackdrop?.setAttribute("aria-hidden", "false");
+
     closeNewspaper?.focus();
   }
 
   function hideNewspaper() {
     newspaperBackdrop?.classList.add("is-hidden");
     newspaperBackdrop?.setAttribute("aria-hidden", "true");
-    if (navigationReturnFocus && document.contains(navigationReturnFocus)) navigationReturnFocus.focus();
+
+    if (navigationReturnFocus &&
+        document.contains(navigationReturnFocus)) {
+      navigationReturnFocus.focus();
+    }
   }
 
   function showComingSoon() {
     navigationReturnFocus = openStories;
+
     comingSoonBackdrop?.classList.remove("is-hidden");
     comingSoonBackdrop?.setAttribute("aria-hidden", "false");
+
     comingSoonOk?.focus();
   }
 
   function hideComingSoon() {
     comingSoonBackdrop?.classList.add("is-hidden");
     comingSoonBackdrop?.setAttribute("aria-hidden", "true");
-    if (navigationReturnFocus && document.contains(navigationReturnFocus)) navigationReturnFocus.focus();
+
+    if (navigationReturnFocus &&
+        document.contains(navigationReturnFocus)) {
+      navigationReturnFocus.focus();
+    }
   }
 
   openNewspaper?.addEventListener("click", showNewspaper);
@@ -140,23 +192,38 @@
 
   if (!previewMode) {
     try {
-      if (localStorage.getItem(ACCEPTED_KEY) === "yes") revealHome();
-    } catch {}
+      if (localStorage.getItem(ACCEPTED_KEY) === "yes") {
+        revealHome();
+      }
+    } catch (error) {
+      console.warn(error);
+    }
   }
 
   async function getProgress() {
-    if (previewMode) return { data: null, user: null };
-    if (!client) throw new Error("The account connection is unavailable.");
+    if (previewMode) {
+      return { data: null, user: null };
+    }
 
-    const { data: { user }, error: userError } = await client.auth.getUser();
+    if (!client) {
+      throw new Error("The account connection is unavailable.");
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await client.auth.getUser();
 
     if (userError || !user) {
-      throw new Error("Your session could not be verified. Please sign in again.");
+      throw new Error(
+        "Your session could not be verified. Please sign in again."
+      );
     }
 
     currentUser = user;
 
-    const { data, error } = await client.from("player_progress")
+    const { data, error } = await client
+      .from("player_progress")
       .select("progress_data,current_chapter,current_checkpoint")
       .eq("user_id", user.id)
       .maybeSingle();
@@ -164,6 +231,7 @@
     if (error) throw error;
 
     progressData = data?.progress_data || {};
+
     return { data, user };
   }
 
@@ -171,7 +239,9 @@
     if (!momentsList) return;
 
     const items = previewMode
-      ? (previewCollected ? [{ ...EVENT_RECORD, collected_at: "Preview" }] : [])
+      ? (previewCollected
+          ? [{ ...EVENT_RECORD, collected_at: "Preview" }]
+          : [])
       : (progressData.special_moments || []);
 
     momentsList.replaceChildren();
@@ -180,6 +250,7 @@
       const empty = document.createElement("p");
       empty.className = "moments-empty";
       empty.textContent = "Your collected memories will live here.";
+
       momentsList.append(empty);
       return;
     }
@@ -199,6 +270,7 @@
       view.type = "button";
       view.className = "pixel-button moment-view";
       view.textContent = "VIEW LETTER";
+
       view.addEventListener("click", () => {
         hideMoments();
         showGift(true, openMoments);
@@ -212,15 +284,18 @@
   async function refreshProgress() {
     if (previewMode) {
       document.getElementById("chapter-count").textContent = "0";
-      document.getElementById("memory-count").textContent = "0";
+      document.getElementById("memory-count").textContent =
+        previewCollected ? "1" : "0";
       document.getElementById("achievement-count").textContent = "0";
-      document.getElementById("profile-progress-text").textContent = "Demo profile — chapters and memories will appear here as the story is built.";
+
+      document.getElementById("profile-progress-text").textContent =
+        "Demo profile — chapters and memories will appear here as the story is built.";
 
       progressReady = true;
-      document.getElementById("memory-count").textContent = String(previewCollected ? 1 : 0);
 
       renderMoments();
       scheduleHomeEvent();
+
       return;
     }
 
@@ -228,25 +303,37 @@
       const { data } = await getProgress();
       const d = progressData;
 
-      document.getElementById("chapter-count").textContent = String((d.completed_chapters || []).length);
-      document.getElementById("memory-count").textContent = String((d.memories || []).length + (d.special_moments || []).length);
-      document.getElementById("achievement-count").textContent = String((d.achievements || []).length);
+      document.getElementById("chapter-count").textContent =
+        String((d.completed_chapters || []).length);
+
+      document.getElementById("memory-count").textContent =
+        String(
+          (d.memories || []).length +
+          (d.special_moments || []).length
+        );
+
+      document.getElementById("achievement-count").textContent =
+        String((d.achievements || []).length);
 
       if (data?.current_chapter) {
-        document.getElementById("profile-progress-text").textContent = `Current chapter: ${data.current_chapter}`;
+        document.getElementById("profile-progress-text").textContent =
+          `Current chapter: ${data.current_chapter}`;
       }
 
       progressReady = true;
+
       renderMoments();
       scheduleHomeEvent();
 
     } catch (error) {
       console.warn("Progress could not be loaded", error);
+
       progressReady = false;
       showHomeEvent();
 
       if (profileStatus) {
-        profileStatus.textContent = "Progress is temporarily unavailable.";
+        profileStatus.textContent =
+          "Progress is temporarily unavailable.";
       }
     }
   }
@@ -258,30 +345,42 @@
     const title = document.getElementById("gift-title");
 
     if (eyebrow) {
-      eyebrow.textContent = asMemory ? "A SAVED SPECIAL MOMENT" : "A NEW YEAR'S GIFT";
+      eyebrow.textContent = asMemory
+        ? "A SAVED SPECIAL MOMENT"
+        : "A NEW YEAR'S GIFT";
     }
 
     if (title) {
-      title.textContent = asMemory ? "A memory to keep ♡" : "A letter for you ♡";
+      title.textContent = asMemory
+        ? "A memory to keep ♡"
+        : "A letter for you ♡";
     }
 
     if (collectGiftButton) {
       collectGiftButton.classList.toggle("is-hidden", asMemory);
       collectGiftButton.disabled = false;
+      collectGiftButton.textContent = "COLLECT ♡";
     }
 
     if (giftStatus) {
       giftStatus.textContent = asMemory ? "Collected with love ♡" : "";
     }
 
+    // Hide the gift box while the letter is open.
+    giftButton?.classList.add("is-hidden");
+
     giftBackdrop?.classList.remove("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "false");
+
     closeGift?.focus();
   }
 
   function hideGift() {
     giftBackdrop?.classList.add("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "true");
+
+    // Show the box again only if the letter has not been collected.
+    showHomeEvent();
 
     if (giftReturnFocus && document.contains(giftReturnFocus)) {
       giftReturnFocus.focus();
@@ -293,8 +392,10 @@
   function showMoments() {
     refreshProgress().finally(() => {
       renderMoments();
+
       momentsBackdrop?.classList.remove("is-hidden");
       momentsBackdrop?.setAttribute("aria-hidden", "false");
+
       closeMoments?.focus();
     });
   }
@@ -302,10 +403,16 @@
   function hideMoments() {
     momentsBackdrop?.classList.add("is-hidden");
     momentsBackdrop?.setAttribute("aria-hidden", "true");
+
     openMoments?.focus();
   }
 
-  giftButton?.addEventListener("click", showGift);
+  // Pass an explicit false so the click event is never mistaken
+  // for the "already collected memory" argument.
+  giftButton?.addEventListener("click", () => {
+    showGift(false, giftButton);
+  });
+
   closeGift?.addEventListener("click", hideGift);
 
   giftBackdrop?.addEventListener("click", event => {
@@ -320,6 +427,8 @@
   });
 
   collectGiftButton?.addEventListener("click", async () => {
+    if (isGiftCollected()) return;
+
     collectGiftButton.disabled = true;
 
     if (giftStatus) {
@@ -331,14 +440,17 @@
       progressReady = true;
 
       if (giftStatus) {
-        giftStatus.textContent = "Collected in this preview. No player account was changed.";
+        giftStatus.textContent =
+          "Collected in this preview. No player account was changed.";
       }
+
+      collectGiftButton.textContent = "COLLECTED ✓";
 
       showHomeEvent();
       renderMoments();
 
       document.getElementById("memory-count").textContent = "1";
-      collectGiftButton.textContent = "COLLECTED ✓";
+
       return;
     }
 
@@ -361,20 +473,25 @@
         special_moments: moments
       };
 
-      const { error } = await client.from("player_progress").upsert({
-        user_id: currentUser.id,
-        current_chapter: data?.current_chapter ?? null,
-        current_checkpoint: data?.current_checkpoint ?? null,
-        progress_data: updated,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "user_id" });
+      const { error } = await client
+        .from("player_progress")
+        .upsert({
+          user_id: currentUser.id,
+          current_chapter: data?.current_chapter ?? null,
+          current_checkpoint: data?.current_checkpoint ?? null,
+          progress_data: updated,
+          updated_at: new Date().toISOString()
+        }, {
+          onConflict: "user_id"
+        });
 
       if (error) throw error;
 
       progressData = updated;
 
       if (giftStatus) {
-        giftStatus.textContent = "Your letter is safely saved in SPECIAL MOMENTS ♡";
+        giftStatus.textContent =
+          "Your letter is safely saved in SPECIAL MOMENTS ♡";
       }
 
       collectGiftButton.textContent = "COLLECTED ✓";
@@ -382,15 +499,19 @@
       showHomeEvent();
       renderMoments();
 
-      document.getElementById("memory-count").textContent = String(
-        (progressData.memories || []).length + moments.length
-      );
+      document.getElementById("memory-count").textContent =
+        String(
+          (progressData.memories || []).length +
+          moments.length
+        );
 
     } catch (error) {
       console.error("Could not save the special moment", error);
 
       if (giftStatus) {
-        giftStatus.textContent = error.message || "The letter could not be saved. Please try again.";
+        giftStatus.textContent =
+          error.message ||
+          "The letter could not be saved. Please try again.";
       }
 
       collectGiftButton.disabled = false;
@@ -400,6 +521,7 @@
   function showProfile() {
     backdrop?.classList.remove("is-hidden");
     backdrop?.setAttribute("aria-hidden", "false");
+
     refreshProgress();
     closeProfile?.focus();
   }
@@ -407,6 +529,7 @@
   function hideProfile() {
     backdrop?.classList.add("is-hidden");
     backdrop?.setAttribute("aria-hidden", "true");
+
     openProfile?.focus();
   }
 
@@ -420,11 +543,17 @@
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
 
-    if (!newspaperBackdrop?.classList.contains("is-hidden")) hideNewspaper();
-    else if (!comingSoonBackdrop?.classList.contains("is-hidden")) hideComingSoon();
-    else if (!giftBackdrop?.classList.contains("is-hidden")) hideGift();
-    else if (!momentsBackdrop?.classList.contains("is-hidden")) hideMoments();
-    else if (!backdrop?.classList.contains("is-hidden")) hideProfile();
+    if (!newspaperBackdrop?.classList.contains("is-hidden")) {
+      hideNewspaper();
+    } else if (!comingSoonBackdrop?.classList.contains("is-hidden")) {
+      hideComingSoon();
+    } else if (!giftBackdrop?.classList.contains("is-hidden")) {
+      hideGift();
+    } else if (!momentsBackdrop?.classList.contains("is-hidden")) {
+      hideMoments();
+    } else if (!backdrop?.classList.contains("is-hidden")) {
+      hideProfile();
+    }
   });
 
   logoutButton?.addEventListener("click", async () => {
@@ -433,11 +562,15 @@
     logoutButton.disabled = true;
     logoutButton.textContent = "SIGNING OUT…";
 
-    if (client) await client.auth.signOut();
+    if (client) {
+      await client.auth.signOut();
+    }
 
-    location.replace(new URL("./index.html", location.href).href);
+    location.replace(
+      new URL("./index.html", location.href).href
+    );
   });
 
-  if (!previewMode) refreshProgress();
-  else refreshProgress();
+  refreshProgress();
+
 })();
