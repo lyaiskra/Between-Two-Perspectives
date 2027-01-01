@@ -5,8 +5,7 @@
   const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
   const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
 
-  const previewMode =
-    new URLSearchParams(location.search).get("preview") === "1";
+  const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
   const introScreen = document.getElementById("intro-screen");
   const homeScreen = document.getElementById("home-screen");
@@ -40,7 +39,6 @@
   const comingSoonOk = document.getElementById("coming-soon-ok");
 
   let navigationReturnFocus = null;
-  let giftReturnFocus = null;
 
   const ACCEPTED_KEY = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
@@ -53,29 +51,44 @@
   };
 
   if (!introScreen || !homeScreen || !acceptButton || !homeHint) {
+    console.error("The required HOME elements could not be found.");
     return;
   }
 
-  const client = !previewMode &&
-    window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  // PREVIEW MODE
+  // This mode never connects to or modifies the real player account.
+
+  const client = !previewMode && window.supabase?.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false
       }
-    });
+    }
+  );
 
   let currentUser = null;
   let progressData = {};
   let previewCollected = false;
+
   let homeIsVisible = false;
   let progressReady = previewMode;
+
   let giftRevealTimer = null;
   let giftRevealScheduled = false;
+  let giftRevealElapsed = false;
+
+  let giftReturnFocus = null;
 
   if (previewMode) {
     document.body.classList.add("preview-mode");
-    document.getElementById("preview-banner")?.classList.remove("is-hidden");
+
+    document.getElementById("preview-banner")
+      ?.classList.remove("is-hidden");
+
     logoutButton?.classList.add("is-hidden");
 
     if (profileStatus) {
@@ -84,44 +97,68 @@
     }
   }
 
+  // CHECK WHETHER THE LETTER HAS BEEN COLLECTED
+
   function isGiftCollected() {
-    return previewMode
-      ? previewCollected
-      : (progressData.special_moments || []).some(
-          item => item.id === EVENT_ID
-        );
+    if (previewMode) {
+      return previewCollected;
+    }
+
+    return (
+      Array.isArray(progressData.special_moments) &&
+      progressData.special_moments.some(item => item.id === EVENT_ID)
+    );
   }
+
+  // CONTROL THE GIFT BUTTON ON HOME
 
   function showHomeEvent() {
     if (!giftButton) return;
 
-    giftButton.classList.toggle(
-      "is-hidden",
-      !homeIsVisible || !progressReady || isGiftCollected() ||
-      !giftBackdrop?.classList.contains("is-hidden")
-    );
+    const letterIsOpen =
+      giftBackdrop &&
+      !giftBackdrop.classList.contains("is-hidden");
+
+    const shouldHide =
+      !homeIsVisible ||
+      !progressReady ||
+      !giftRevealElapsed ||
+      isGiftCollected() ||
+      letterIsOpen;
+
+    giftButton.classList.toggle("is-hidden", shouldHide);
   }
+
+  // WAIT 2.2 SECONDS AFTER ENTERING HOME
 
   function scheduleHomeEvent() {
     showHomeEvent();
 
-    if (!homeIsVisible || !progressReady || giftRevealScheduled) return;
-    if (isGiftCollected()) return;
+    if (
+      !homeIsVisible ||
+      !progressReady ||
+      giftRevealScheduled ||
+      isGiftCollected()
+    ) {
+      return;
+    }
 
     giftRevealScheduled = true;
 
-    giftRevealTimer = setTimeout(() => {
-      if (homeIsVisible && progressReady) {
-        showHomeEvent();
-      }
+    giftRevealTimer = window.setTimeout(() => {
+      giftRevealElapsed = true;
+      showHomeEvent();
     }, 2200);
   }
+
+  // ENTER HOME
 
   function revealHome() {
     introScreen.classList.add("is-hidden");
     homeScreen.classList.remove("is-hidden");
 
     homeIsVisible = true;
+
     scheduleHomeEvent();
   }
 
@@ -137,6 +174,8 @@
     revealHome();
   });
 
+  // NEWSPAPER
+
   function showNewspaper() {
     navigationReturnFocus = openNewspaper;
 
@@ -150,11 +189,24 @@
     newspaperBackdrop?.classList.add("is-hidden");
     newspaperBackdrop?.setAttribute("aria-hidden", "true");
 
-    if (navigationReturnFocus &&
-        document.contains(navigationReturnFocus)) {
+    if (
+      navigationReturnFocus &&
+      document.contains(navigationReturnFocus)
+    ) {
       navigationReturnFocus.focus();
     }
   }
+
+  openNewspaper?.addEventListener("click", showNewspaper);
+  closeNewspaper?.addEventListener("click", hideNewspaper);
+
+  newspaperBackdrop?.addEventListener("click", event => {
+    if (event.target === newspaperBackdrop) {
+      hideNewspaper();
+    }
+  });
+
+  // STORIES — COMING SOON
 
   function showComingSoon() {
     navigationReturnFocus = openStories;
@@ -169,26 +221,25 @@
     comingSoonBackdrop?.classList.add("is-hidden");
     comingSoonBackdrop?.setAttribute("aria-hidden", "true");
 
-    if (navigationReturnFocus &&
-        document.contains(navigationReturnFocus)) {
+    if (
+      navigationReturnFocus &&
+      document.contains(navigationReturnFocus)
+    ) {
       navigationReturnFocus.focus();
     }
   }
-
-  openNewspaper?.addEventListener("click", showNewspaper);
-  closeNewspaper?.addEventListener("click", hideNewspaper);
-
-  newspaperBackdrop?.addEventListener("click", event => {
-    if (event.target === newspaperBackdrop) hideNewspaper();
-  });
 
   openStories?.addEventListener("click", showComingSoon);
   closeComingSoon?.addEventListener("click", hideComingSoon);
   comingSoonOk?.addEventListener("click", hideComingSoon);
 
   comingSoonBackdrop?.addEventListener("click", event => {
-    if (event.target === comingSoonBackdrop) hideComingSoon();
+    if (event.target === comingSoonBackdrop) {
+      hideComingSoon();
+    }
   });
+
+  // RESTORE HOME IF THE PLAYER ALREADY ACCEPTED SEU
 
   if (!previewMode) {
     try {
@@ -200,9 +251,14 @@
     }
   }
 
+  // LOAD PLAYER PROGRESS
+
   async function getProgress() {
     if (previewMode) {
-      return { data: null, user: null };
+      return {
+        data: null,
+        user: null
+      };
     }
 
     if (!client) {
@@ -232,24 +288,33 @@
 
     progressData = data?.progress_data || {};
 
-    return { data, user };
+    return {
+      data,
+      user
+    };
   }
+
+  // SPECIAL MOMENTS
 
   function renderMoments() {
     if (!momentsList) return;
 
     const items = previewMode
-      ? (previewCollected
-          ? [{ ...EVENT_RECORD, collected_at: "Preview" }]
-          : [])
+      ? (
+          previewCollected
+            ? [{ ...EVENT_RECORD, collected_at: "Preview" }]
+            : []
+        )
       : (progressData.special_moments || []);
 
     momentsList.replaceChildren();
 
     if (!items.length) {
       const empty = document.createElement("p");
+
       empty.className = "moments-empty";
-      empty.textContent = "Your collected memories will live here.";
+      empty.textContent =
+        "Your collected memories will live here.";
 
       momentsList.append(empty);
       return;
@@ -281,17 +346,21 @@
     });
   }
 
+  // REFRESH PROGRESS AND PROFILE COUNTERS
+
   async function refreshProgress() {
     if (previewMode) {
       document.getElementById("chapter-count").textContent = "0";
-      document.getElementById("memory-count").textContent =
-        previewCollected ? "1" : "0";
+      document.getElementById("memory-count").textContent = "0";
       document.getElementById("achievement-count").textContent = "0";
 
       document.getElementById("profile-progress-text").textContent =
         "Demo profile — chapters and memories will appear here as the story is built.";
 
       progressReady = true;
+
+      document.getElementById("memory-count").textContent =
+        String(previewCollected ? 1 : 0);
 
       renderMoments();
       scheduleHomeEvent();
@@ -329,6 +398,7 @@
       console.warn("Progress could not be loaded", error);
 
       progressReady = false;
+
       showHomeEvent();
 
       if (profileStatus) {
@@ -338,11 +408,16 @@
     }
   }
 
+  // OPEN THE GIFT LETTER
+
   function showGift(asMemory = false, returnFocus = giftButton) {
     giftReturnFocus = returnFocus;
 
-    const eyebrow = giftBackdrop?.querySelector(".gift-eyebrow");
-    const title = document.getElementById("gift-title");
+    const eyebrow =
+      giftBackdrop?.querySelector(".gift-eyebrow");
+
+    const title =
+      document.getElementById("gift-title");
 
     if (eyebrow) {
       eyebrow.textContent = asMemory
@@ -357,13 +432,18 @@
     }
 
     if (collectGiftButton) {
-      collectGiftButton.classList.toggle("is-hidden", asMemory);
+      collectGiftButton.classList.toggle(
+        "is-hidden",
+        asMemory
+      );
+
       collectGiftButton.disabled = false;
-      collectGiftButton.textContent = "COLLECT ♡";
     }
 
     if (giftStatus) {
-      giftStatus.textContent = asMemory ? "Collected with love ♡" : "";
+      giftStatus.textContent = asMemory
+        ? "Collected with love ♡"
+        : "";
     }
 
     // Hide the gift box while the letter is open.
@@ -375,19 +455,30 @@
     closeGift?.focus();
   }
 
+  // CLOSE THE LETTER
+
   function hideGift() {
     giftBackdrop?.classList.add("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "true");
 
-    // Show the box again only if the letter has not been collected.
+    // The gift returns only if it has not been collected.
     showHomeEvent();
 
-    if (giftReturnFocus && document.contains(giftReturnFocus)) {
+    if (
+      giftReturnFocus &&
+      document.contains(giftReturnFocus)
+    ) {
       giftReturnFocus.focus();
-    } else if (giftButton && !giftButton.classList.contains("is-hidden")) {
+
+    } else if (
+      giftButton &&
+      !giftButton.classList.contains("is-hidden")
+    ) {
       giftButton.focus();
     }
   }
+
+  // OPEN SPECIAL MOMENTS
 
   function showMoments() {
     refreshProgress().finally(() => {
@@ -407,8 +498,9 @@
     openMoments?.focus();
   }
 
-  // Pass an explicit false so the click event is never mistaken
-  // for the "already collected memory" argument.
+  // GIFT BUTTON EVENT
+  // The click event must not be passed as the asMemory argument.
+
   giftButton?.addEventListener("click", () => {
     showGift(false, giftButton);
   });
@@ -416,24 +508,30 @@
   closeGift?.addEventListener("click", hideGift);
 
   giftBackdrop?.addEventListener("click", event => {
-    if (event.target === giftBackdrop) hideGift();
+    if (event.target === giftBackdrop) {
+      hideGift();
+    }
   });
 
   openMoments?.addEventListener("click", showMoments);
   closeMoments?.addEventListener("click", hideMoments);
 
   momentsBackdrop?.addEventListener("click", event => {
-    if (event.target === momentsBackdrop) hideMoments();
+    if (event.target === momentsBackdrop) {
+      hideMoments();
+    }
   });
 
-  collectGiftButton?.addEventListener("click", async () => {
-    if (isGiftCollected()) return;
+  // COLLECT THE LETTER
 
+  collectGiftButton?.addEventListener("click", async () => {
     collectGiftButton.disabled = true;
 
     if (giftStatus) {
       giftStatus.textContent = "Saving your letter…";
     }
+
+    // PREVIEW: simulated collection only.
 
     if (previewMode) {
       previewCollected = true;
@@ -444,15 +542,17 @@
           "Collected in this preview. No player account was changed.";
       }
 
-      collectGiftButton.textContent = "COLLECTED ✓";
-
       showHomeEvent();
       renderMoments();
 
       document.getElementById("memory-count").textContent = "1";
 
+      collectGiftButton.textContent = "COLLECTED ✓";
+
       return;
     }
+
+    // REAL ACCOUNT: save the letter in Supabase.
 
     try {
       const { data } = await getProgress();
@@ -475,15 +575,18 @@
 
       const { error } = await client
         .from("player_progress")
-        .upsert({
-          user_id: currentUser.id,
-          current_chapter: data?.current_chapter ?? null,
-          current_checkpoint: data?.current_checkpoint ?? null,
-          progress_data: updated,
-          updated_at: new Date().toISOString()
-        }, {
-          onConflict: "user_id"
-        });
+        .upsert(
+          {
+            user_id: currentUser.id,
+            current_chapter: data?.current_chapter ?? null,
+            current_checkpoint: data?.current_checkpoint ?? null,
+            progress_data: updated,
+            updated_at: new Date().toISOString()
+          },
+          {
+            onConflict: "user_id"
+          }
+        );
 
       if (error) throw error;
 
@@ -506,7 +609,10 @@
         );
 
     } catch (error) {
-      console.error("Could not save the special moment", error);
+      console.error(
+        "Could not save the special moment",
+        error
+      );
 
       if (giftStatus) {
         giftStatus.textContent =
@@ -518,11 +624,14 @@
     }
   });
 
+  // PROFILE
+
   function showProfile() {
     backdrop?.classList.remove("is-hidden");
     backdrop?.setAttribute("aria-hidden", "false");
 
     refreshProgress();
+
     closeProfile?.focus();
   }
 
@@ -537,24 +646,42 @@
   closeProfile?.addEventListener("click", hideProfile);
 
   backdrop?.addEventListener("click", event => {
-    if (event.target === backdrop) hideProfile();
+    if (event.target === backdrop) {
+      hideProfile();
+    }
   });
+
+  // ESCAPE KEY
 
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
 
     if (!newspaperBackdrop?.classList.contains("is-hidden")) {
       hideNewspaper();
-    } else if (!comingSoonBackdrop?.classList.contains("is-hidden")) {
+
+    } else if (
+      !comingSoonBackdrop?.classList.contains("is-hidden")
+    ) {
       hideComingSoon();
-    } else if (!giftBackdrop?.classList.contains("is-hidden")) {
+
+    } else if (
+      !giftBackdrop?.classList.contains("is-hidden")
+    ) {
       hideGift();
-    } else if (!momentsBackdrop?.classList.contains("is-hidden")) {
+
+    } else if (
+      !momentsBackdrop?.classList.contains("is-hidden")
+    ) {
       hideMoments();
-    } else if (!backdrop?.classList.contains("is-hidden")) {
+
+    } else if (
+      !backdrop?.classList.contains("is-hidden")
+    ) {
       hideProfile();
     }
   });
+
+  // LOGOUT
 
   logoutButton?.addEventListener("click", async () => {
     if (previewMode) return;
@@ -570,6 +697,8 @@
       new URL("./index.html", location.href).href
     );
   });
+
+  // INITIALIZE PROGRESS
 
   refreshProgress();
 
