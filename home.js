@@ -4,12 +4,15 @@
 
   const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
   const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
-  const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+
+  const previewMode =
+    new URLSearchParams(location.search).get("preview") === "1";
 
   const introScreen = document.getElementById("intro-screen");
   const homeScreen = document.getElementById("home-screen");
   const acceptButton = document.getElementById("accept-seu");
   const homeHint = document.getElementById("home-hint");
+
   const openProfile = document.getElementById("open-profile");
   const backdrop = document.getElementById("profile-backdrop");
   const closeProfile = document.getElementById("close-profile");
@@ -27,7 +30,6 @@
   const closeMoments = document.getElementById("close-moments");
   const momentsList = document.getElementById("moments-list");
 
-  const ACCEPTED_KEY = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
 
   const EVENT_RECORD = {
@@ -39,6 +41,7 @@
 
   if (!introScreen || !homeScreen || !acceptButton || !homeHint) return;
 
+  // Preview mode never connects to or modifies SEU's real account.
   const client = !previewMode && window.supabase?.createClient(
     SUPABASE_URL,
     SUPABASE_KEY,
@@ -54,99 +57,100 @@
   let currentUser = null;
   let progressData = {};
   let previewCollected = false;
+
   let homeIsVisible = false;
   let progressReady = previewMode;
+
+  // The gift cannot appear until this becomes true.
+  let giftDelayElapsed = false;
+
   let giftRevealTimer = null;
-  let giftRevealScheduled = false;
   let giftReturnFocus = null;
+
+  // IMPORTANT:
+  // Always start with the character introduction.
+  // Never automatically redirect to HOME on page load.
+  giftButton?.classList.add("is-hidden");
+  giftBackdrop?.classList.add("is-hidden");
+  momentsBackdrop?.classList.add("is-hidden");
+  backdrop?.classList.add("is-hidden");
 
   if (previewMode) {
     document.body.classList.add("preview-mode");
-    document.getElementById("preview-banner")?.classList.remove("is-hidden");
+
+    document.getElementById("preview-banner")
+      ?.classList.remove("is-hidden");
+
     logoutButton?.classList.add("is-hidden");
 
     if (profileStatus) {
       profileStatus.textContent =
-        "Preview only — this is not SEU’s saved account.";
+        "Preview only — this is not SEU's saved account.";
     }
   }
 
+  function hasCollectedGift() {
+    if (previewMode) return previewCollected;
+
+    return (progressData.special_moments || [])
+      .some(item => item.id === EVENT_ID);
+  }
+
+  // The gift is visible ONLY if all four conditions are met.
   function showHomeEvent() {
     if (!giftButton) return;
 
-    const collected = previewMode
-      ? previewCollected
-      : (progressData.special_moments || []).some(
-          item => item.id === EVENT_ID
-        );
+    const canShow =
+      homeIsVisible &&
+      progressReady &&
+      giftDelayElapsed &&
+      !hasCollectedGift();
 
-    giftButton.classList.toggle(
-      "is-hidden",
-      !homeIsVisible || !progressReady || collected
-    );
+    giftButton.classList.toggle("is-hidden", !canShow);
   }
 
+  // Wait until HOME has appeared and its entrance animation is over.
   function scheduleHomeEvent() {
-    // La cajita permanece oculta mientras HOME termina de aparecer.
-    if (giftButton) {
-      giftButton.classList.add("is-hidden");
+    showHomeEvent();
+
+    if (!homeIsVisible || !progressReady || giftRevealTimer) {
+      return;
     }
 
-    if (!homeIsVisible || !progressReady || giftRevealScheduled) return;
+    if (hasCollectedGift()) return;
 
-    const collected = previewMode
-      ? previewCollected
-      : (progressData.special_moments || []).some(
-          item => item.id === EVENT_ID
-        );
-
-    if (collected) return;
-
-    giftRevealScheduled = true;
-
-    // Esperar a que termine la entrada a HOME.
     giftRevealTimer = setTimeout(() => {
+      giftDelayElapsed = true;
       giftRevealTimer = null;
 
-      if (homeIsVisible && progressReady) {
-        showHomeEvent();
-      }
+      showHomeEvent();
     }, 2200);
   }
 
+  // Called only when SEU presses I CHOOSE SEU.
   function revealHome() {
+    if (homeIsVisible) return;
+
     introScreen.classList.add("is-hidden");
     homeScreen.classList.remove("is-hidden");
 
     homeIsVisible = true;
+    giftDelayElapsed = false;
+
     scheduleHomeEvent();
   }
 
+  // The player must choose SEU to enter HOME.
   acceptButton.addEventListener("click", () => {
-    if (!previewMode) {
-      try {
-        localStorage.setItem(ACCEPTED_KEY, "yes");
-      } catch (error) {
-        console.warn(error);
-      }
-    }
-
     revealHome();
   });
 
+  // Small messages for unfinished navigation buttons.
   document.querySelectorAll("[data-note]").forEach(button => {
     button.addEventListener("click", () => {
       homeHint.textContent = button.dataset.note;
     });
   });
-
-  if (!previewMode) {
-    try {
-      if (localStorage.getItem(ACCEPTED_KEY) === "yes") {
-        revealHome();
-      }
-    } catch {}
-  }
 
   async function getProgress() {
     if (previewMode) {
@@ -235,16 +239,15 @@
   async function refreshProgress() {
     if (previewMode) {
       document.getElementById("chapter-count").textContent = "0";
-      document.getElementById("memory-count").textContent = "0";
+      document.getElementById("memory-count").textContent =
+        previewCollected ? "1" : "0";
+
       document.getElementById("achievement-count").textContent = "0";
 
       document.getElementById("profile-progress-text").textContent =
         "Demo profile — chapters and memories will appear here as the story is built.";
 
       progressReady = true;
-
-      document.getElementById("memory-count").textContent =
-        String(previewCollected ? 1 : 0);
 
       renderMoments();
       scheduleHomeEvent();
@@ -282,6 +285,7 @@
       console.warn("Progress could not be loaded", error);
 
       progressReady = false;
+
       showHomeEvent();
 
       if (profileStatus) {
@@ -312,7 +316,7 @@
     if (collectGiftButton) {
       collectGiftButton.classList.toggle("is-hidden", asMemory);
       collectGiftButton.disabled = false;
-      collectGiftButton.textContent = "COLLECT";
+      collectGiftButton.textContent = "COLLECT ♡";
     }
 
     if (giftStatus) {
@@ -359,7 +363,10 @@
     openMoments?.focus();
   }
 
-  giftButton?.addEventListener("click", () => showGift());
+  giftButton?.addEventListener("click", () => {
+    showGift(false, giftButton);
+  });
+
   closeGift?.addEventListener("click", hideGift);
 
   giftBackdrop?.addEventListener("click", event => {
@@ -373,6 +380,7 @@
     if (event.target === momentsBackdrop) hideMoments();
   });
 
+  // COLLECT: save the letter permanently to SEU's account.
   collectGiftButton?.addEventListener("click", async () => {
     collectGiftButton.disabled = true;
 
@@ -380,6 +388,7 @@
       giftStatus.textContent = "Saving your letter…";
     }
 
+    // Preview only: simulate collection without touching Supabase.
     if (previewMode) {
       previewCollected = true;
       progressReady = true;
@@ -469,6 +478,7 @@
     backdrop?.setAttribute("aria-hidden", "false");
 
     refreshProgress();
+
     closeProfile?.focus();
   }
 
@@ -504,12 +514,17 @@
     logoutButton.disabled = true;
     logoutButton.textContent = "SIGNING OUT…";
 
-    if (client) await client.auth.signOut();
+    if (client) {
+      await client.auth.signOut();
+    }
 
     location.replace(
       new URL("./index.html", location.href).href
     );
   });
 
+  // Load progress, but do NOT reveal HOME automatically.
+  // The player must press I CHOOSE SEU first.
   refreshProgress();
+
 })();
