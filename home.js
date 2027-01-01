@@ -1,11 +1,9 @@
 
 (() => {
   "use strict";
-
   const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
   const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
   const previewMode = new URLSearchParams(location.search).get("preview") === "1";
-
   const introScreen = document.getElementById("intro-screen");
   const homeScreen = document.getElementById("home-screen");
   const acceptButton = document.getElementById("accept-seu");
@@ -15,54 +13,32 @@
   const closeProfile = document.getElementById("close-profile");
   const logoutButton = document.getElementById("player-logout");
   const profileStatus = document.getElementById("profile-status");
-
   const giftButton = document.getElementById("new-year-gift");
   const giftBackdrop = document.getElementById("gift-backdrop");
   const closeGift = document.getElementById("close-gift");
   const collectGiftButton = document.getElementById("collect-gift");
   const giftStatus = document.getElementById("gift-status");
-
   const momentsBackdrop = document.getElementById("moments-backdrop");
   const openMoments = document.getElementById("open-special-moments");
   const closeMoments = document.getElementById("close-moments");
   const momentsList = document.getElementById("moments-list");
-
   const openNewspaper = document.getElementById("open-newspaper");
   const newspaperBackdrop = document.getElementById("newspaper-backdrop");
   const closeNewspaper = document.getElementById("close-newspaper");
-
   const openStories = document.getElementById("open-stories");
   const comingSoonBackdrop = document.getElementById("coming-soon-backdrop");
   const closeComingSoon = document.getElementById("close-coming-soon");
   const comingSoonOk = document.getElementById("coming-soon-ok");
-
   let navigationReturnFocus = null;
-
   const ACCEPTED_KEY = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
-
-  const EVENT_RECORD = {
-    id: EVENT_ID,
-    title: "A New Year's Letter",
-    image: "new-year-letter.png",
-    collected_at: null
-  };
-
+  const EVENT_RECORD = { id: EVENT_ID, title: "A New Year's Letter", image: "new-year-letter.png", collected_at: null };
   if (!introScreen || !homeScreen || !acceptButton || !homeHint) return;
 
-  // Preview mode never connects to or modifies the real player account.
-  const client = !previewMode && window.supabase?.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: false
-      }
-    }
-  );
-
+  // Preview deliberately does not initialize Supabase or touch player data.
+  const client = !previewMode && window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
   let currentUser = null;
   let progressData = {};
   let previewCollected = false;
@@ -70,63 +46,42 @@
   let progressReady = previewMode;
   let giftRevealTimer = null;
   let giftRevealScheduled = false;
+  let giftRevealElapsed = false;
   let giftReturnFocus = null;
 
   if (previewMode) {
     document.body.classList.add("preview-mode");
     document.getElementById("preview-banner")?.classList.remove("is-hidden");
     logoutButton?.classList.add("is-hidden");
-
-    if (profileStatus) {
-      profileStatus.textContent =
-        "Preview only — this is not SEU’s saved account.";
-    }
+    if (profileStatus) profileStatus.textContent = "Preview only — this is not SEU’s saved account.";
   }
-
-  // NEW YEAR GIFT
 
   function showHomeEvent() {
     if (!giftButton) return;
-
-    const collected = previewMode
-      ? previewCollected
-      : (progressData.special_moments || []).some(
-          item => item.id === EVENT_ID
-        );
-
-    giftButton.classList.toggle(
-      "is-hidden",
-      !homeIsVisible || !progressReady || collected
-    );
+    const collected = previewMode ? previewCollected : (progressData.special_moments || []).some(item => item.id === EVENT_ID);
+    giftButton.classList.toggle("is-hidden", !homeIsVisible || !giftRevealElapsed || collected);
   }
 
   function scheduleHomeEvent() {
     showHomeEvent();
 
-    if (!homeIsVisible || !progressReady || giftRevealScheduled) return;
+    if (!homeIsVisible || giftRevealScheduled) return;
 
-    const collected = previewMode
-      ? previewCollected
-      : (progressData.special_moments || []).some(
-          item => item.id === EVENT_ID
-        );
-
+    const collected = previewMode ? previewCollected : (progressData.special_moments || []).some(item => item.id === EVENT_ID);
     if (collected) return;
 
+    // Reveal after the HOME entrance, even if the progress request is delayed or unavailable.
     giftRevealScheduled = true;
 
-    // Let HOME finish its entrance before showing the gift.
     giftRevealTimer = setTimeout(() => {
-      if (homeIsVisible && progressReady) {
-        showHomeEvent();
-      }
+      giftRevealElapsed = true;
+      showHomeEvent();
     }, 2200);
   }
 
   function revealHome() {
     introScreen.classList.add("is-hidden");
     homeScreen.classList.remove("is-hidden");
-
     homeIsVisible = true;
     scheduleHomeEvent();
   }
@@ -135,116 +90,73 @@
     if (!previewMode) {
       try {
         localStorage.setItem(ACCEPTED_KEY, "yes");
-      } catch (error) {
-        console.warn(error);
+      } catch (e) {
+        console.warn(e);
       }
     }
-
     revealHome();
   });
 
-  // THE NEWSPAPER
-
   function showNewspaper() {
     navigationReturnFocus = openNewspaper;
-
     newspaperBackdrop?.classList.remove("is-hidden");
     newspaperBackdrop?.setAttribute("aria-hidden", "false");
-
     closeNewspaper?.focus();
   }
 
   function hideNewspaper() {
     newspaperBackdrop?.classList.add("is-hidden");
     newspaperBackdrop?.setAttribute("aria-hidden", "true");
-
-    if (
-      navigationReturnFocus &&
-      document.contains(navigationReturnFocus)
-    ) {
-      navigationReturnFocus.focus();
-    }
+    if (navigationReturnFocus && document.contains(navigationReturnFocus)) navigationReturnFocus.focus();
   }
-
-  openNewspaper?.addEventListener("click", showNewspaper);
-  closeNewspaper?.addEventListener("click", hideNewspaper);
-
-  newspaperBackdrop?.addEventListener("click", event => {
-    if (event.target === newspaperBackdrop) {
-      hideNewspaper();
-    }
-  });
-
-  // STORIES — COMING SOON
 
   function showComingSoon() {
     navigationReturnFocus = openStories;
-
     comingSoonBackdrop?.classList.remove("is-hidden");
     comingSoonBackdrop?.setAttribute("aria-hidden", "false");
-
     comingSoonOk?.focus();
   }
 
   function hideComingSoon() {
     comingSoonBackdrop?.classList.add("is-hidden");
     comingSoonBackdrop?.setAttribute("aria-hidden", "true");
-
-    if (
-      navigationReturnFocus &&
-      document.contains(navigationReturnFocus)
-    ) {
-      navigationReturnFocus.focus();
-    }
+    if (navigationReturnFocus && document.contains(navigationReturnFocus)) navigationReturnFocus.focus();
   }
+
+  openNewspaper?.addEventListener("click", showNewspaper);
+  closeNewspaper?.addEventListener("click", hideNewspaper);
+
+  newspaperBackdrop?.addEventListener("click", event => {
+    if (event.target === newspaperBackdrop) hideNewspaper();
+  });
 
   openStories?.addEventListener("click", showComingSoon);
   closeComingSoon?.addEventListener("click", hideComingSoon);
   comingSoonOk?.addEventListener("click", hideComingSoon);
 
   comingSoonBackdrop?.addEventListener("click", event => {
-    if (event.target === comingSoonBackdrop) {
-      hideComingSoon();
-    }
+    if (event.target === comingSoonBackdrop) hideComingSoon();
   });
 
-  // Restore the normal introduction when appropriate.
   if (!previewMode) {
     try {
-      if (localStorage.getItem(ACCEPTED_KEY) === "yes") {
-        revealHome();
-      }
-    } catch (error) {
-      console.warn(error);
-    }
+      if (localStorage.getItem(ACCEPTED_KEY) === "yes") revealHome();
+    } catch {}
   }
 
-  // SUPABASE PROGRESS
-
   async function getProgress() {
-    if (previewMode) {
-      return { data: null, user: null };
-    }
+    if (previewMode) return { data: null, user: null };
+    if (!client) throw new Error("The account connection is unavailable.");
 
-    if (!client) {
-      throw new Error("The account connection is unavailable.");
-    }
-
-    const {
-      data: { user },
-      error: userError
-    } = await client.auth.getUser();
+    const { data: { user }, error: userError } = await client.auth.getUser();
 
     if (userError || !user) {
-      throw new Error(
-        "Your session could not be verified. Please sign in again."
-      );
+      throw new Error("Your session could not be verified. Please sign in again.");
     }
 
     currentUser = user;
 
-    const { data, error } = await client
-      .from("player_progress")
+    const { data, error } = await client.from("player_progress")
       .select("progress_data,current_chapter,current_checkpoint")
       .eq("user_id", user.id)
       .maybeSingle();
@@ -252,21 +164,14 @@
     if (error) throw error;
 
     progressData = data?.progress_data || {};
-
     return { data, user };
   }
-
-  // SPECIAL MOMENTS COLLECTION
 
   function renderMoments() {
     if (!momentsList) return;
 
     const items = previewMode
-      ? (
-          previewCollected
-            ? [{ ...EVENT_RECORD, collected_at: "Preview" }]
-            : []
-        )
+      ? (previewCollected ? [{ ...EVENT_RECORD, collected_at: "Preview" }] : [])
       : (progressData.special_moments || []);
 
     momentsList.replaceChildren();
@@ -274,9 +179,7 @@
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "moments-empty";
-      empty.textContent =
-        "Your collected memories will live here.";
-
+      empty.textContent = "Your collected memories will live here.";
       momentsList.append(empty);
       return;
     }
@@ -296,7 +199,6 @@
       view.type = "button";
       view.className = "pixel-button moment-view";
       view.textContent = "VIEW LETTER";
-
       view.addEventListener("click", () => {
         hideMoments();
         showGift(true, openMoments);
@@ -312,18 +214,13 @@
       document.getElementById("chapter-count").textContent = "0";
       document.getElementById("memory-count").textContent = "0";
       document.getElementById("achievement-count").textContent = "0";
-
-      document.getElementById("profile-progress-text").textContent =
-        "Demo profile — chapters and memories will appear here as the story is built.";
+      document.getElementById("profile-progress-text").textContent = "Demo profile — chapters and memories will appear here as the story is built.";
 
       progressReady = true;
-
-      document.getElementById("memory-count").textContent =
-        String(previewCollected ? 1 : 0);
+      document.getElementById("memory-count").textContent = String(previewCollected ? 1 : 0);
 
       renderMoments();
       scheduleHomeEvent();
-
       return;
     }
 
@@ -331,42 +228,28 @@
       const { data } = await getProgress();
       const d = progressData;
 
-      document.getElementById("chapter-count").textContent =
-        String((d.completed_chapters || []).length);
-
-      document.getElementById("memory-count").textContent =
-        String(
-          (d.memories || []).length +
-          (d.special_moments || []).length
-        );
-
-      document.getElementById("achievement-count").textContent =
-        String((d.achievements || []).length);
+      document.getElementById("chapter-count").textContent = String((d.completed_chapters || []).length);
+      document.getElementById("memory-count").textContent = String((d.memories || []).length + (d.special_moments || []).length);
+      document.getElementById("achievement-count").textContent = String((d.achievements || []).length);
 
       if (data?.current_chapter) {
-        document.getElementById("profile-progress-text").textContent =
-          `Current chapter: ${data.current_chapter}`;
+        document.getElementById("profile-progress-text").textContent = `Current chapter: ${data.current_chapter}`;
       }
 
       progressReady = true;
-
       renderMoments();
       scheduleHomeEvent();
 
     } catch (error) {
       console.warn("Progress could not be loaded", error);
-
       progressReady = false;
       showHomeEvent();
 
       if (profileStatus) {
-        profileStatus.textContent =
-          "Progress is temporarily unavailable.";
+        profileStatus.textContent = "Progress is temporarily unavailable.";
       }
     }
   }
-
-  // LETTER MODAL
 
   function showGift(asMemory = false, returnFocus = giftButton) {
     giftReturnFocus = returnFocus;
@@ -375,15 +258,11 @@
     const title = document.getElementById("gift-title");
 
     if (eyebrow) {
-      eyebrow.textContent = asMemory
-        ? "A SAVED SPECIAL MOMENT"
-        : "A NEW YEAR'S GIFT";
+      eyebrow.textContent = asMemory ? "A SAVED SPECIAL MOMENT" : "A NEW YEAR'S GIFT";
     }
 
     if (title) {
-      title.textContent = asMemory
-        ? "A memory to keep ♡"
-        : "A letter for you ♡";
+      title.textContent = asMemory ? "A memory to keep ♡" : "A letter for you ♡";
     }
 
     if (collectGiftButton) {
@@ -392,14 +271,11 @@
     }
 
     if (giftStatus) {
-      giftStatus.textContent = asMemory
-        ? "Collected with love ♡"
-        : "";
+      giftStatus.textContent = asMemory ? "Collected with love ♡" : "";
     }
 
     giftBackdrop?.classList.remove("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "false");
-
     closeGift?.focus();
   }
 
@@ -407,15 +283,9 @@
     giftBackdrop?.classList.add("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "true");
 
-    if (
-      giftReturnFocus &&
-      document.contains(giftReturnFocus)
-    ) {
+    if (giftReturnFocus && document.contains(giftReturnFocus)) {
       giftReturnFocus.focus();
-    } else if (
-      giftButton &&
-      !giftButton.classList.contains("is-hidden")
-    ) {
+    } else if (giftButton && !giftButton.classList.contains("is-hidden")) {
       giftButton.focus();
     }
   }
@@ -423,10 +293,8 @@
   function showMoments() {
     refreshProgress().finally(() => {
       renderMoments();
-
       momentsBackdrop?.classList.remove("is-hidden");
       momentsBackdrop?.setAttribute("aria-hidden", "false");
-
       closeMoments?.focus();
     });
   }
@@ -434,7 +302,6 @@
   function hideMoments() {
     momentsBackdrop?.classList.add("is-hidden");
     momentsBackdrop?.setAttribute("aria-hidden", "true");
-
     openMoments?.focus();
   }
 
@@ -442,21 +309,15 @@
   closeGift?.addEventListener("click", hideGift);
 
   giftBackdrop?.addEventListener("click", event => {
-    if (event.target === giftBackdrop) {
-      hideGift();
-    }
+    if (event.target === giftBackdrop) hideGift();
   });
 
   openMoments?.addEventListener("click", showMoments);
   closeMoments?.addEventListener("click", hideMoments);
 
   momentsBackdrop?.addEventListener("click", event => {
-    if (event.target === momentsBackdrop) {
-      hideMoments();
-    }
+    if (event.target === momentsBackdrop) hideMoments();
   });
-
-  // COLLECT THE LETTER
 
   collectGiftButton?.addEventListener("click", async () => {
     collectGiftButton.disabled = true;
@@ -470,8 +331,7 @@
       progressReady = true;
 
       if (giftStatus) {
-        giftStatus.textContent =
-          "Collected in this preview. No player account was changed.";
+        giftStatus.textContent = "Collected in this preview. No player account was changed.";
       }
 
       showHomeEvent();
@@ -479,7 +339,6 @@
 
       document.getElementById("memory-count").textContent = "1";
       collectGiftButton.textContent = "COLLECTED ✓";
-
       return;
     }
 
@@ -502,25 +361,20 @@
         special_moments: moments
       };
 
-      const { error } = await client
-        .from("player_progress")
-        .upsert({
-          user_id: currentUser.id,
-          current_chapter: data?.current_chapter ?? null,
-          current_checkpoint: data?.current_checkpoint ?? null,
-          progress_data: updated,
-          updated_at: new Date().toISOString()
-        }, {
-          onConflict: "user_id"
-        });
+      const { error } = await client.from("player_progress").upsert({
+        user_id: currentUser.id,
+        current_chapter: data?.current_chapter ?? null,
+        current_checkpoint: data?.current_checkpoint ?? null,
+        progress_data: updated,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
 
       if (error) throw error;
 
       progressData = updated;
 
       if (giftStatus) {
-        giftStatus.textContent =
-          "Your letter is safely saved in SPECIAL MOMENTS ♡";
+        giftStatus.textContent = "Your letter is safely saved in SPECIAL MOMENTS ♡";
       }
 
       collectGiftButton.textContent = "COLLECTED ✓";
@@ -528,31 +382,24 @@
       showHomeEvent();
       renderMoments();
 
-      document.getElementById("memory-count").textContent =
-        String(
-          (progressData.memories || []).length +
-          moments.length
-        );
+      document.getElementById("memory-count").textContent = String(
+        (progressData.memories || []).length + moments.length
+      );
 
     } catch (error) {
       console.error("Could not save the special moment", error);
 
       if (giftStatus) {
-        giftStatus.textContent =
-          error.message ||
-          "The letter could not be saved. Please try again.";
+        giftStatus.textContent = error.message || "The letter could not be saved. Please try again.";
       }
 
       collectGiftButton.disabled = false;
     }
   });
 
-  // PLAYER PROFILE
-
   function showProfile() {
     backdrop?.classList.remove("is-hidden");
     backdrop?.setAttribute("aria-hidden", "false");
-
     refreshProgress();
     closeProfile?.focus();
   }
@@ -560,7 +407,6 @@
   function hideProfile() {
     backdrop?.classList.add("is-hidden");
     backdrop?.setAttribute("aria-hidden", "true");
-
     openProfile?.focus();
   }
 
@@ -568,30 +414,18 @@
   closeProfile?.addEventListener("click", hideProfile);
 
   backdrop?.addEventListener("click", event => {
-    if (event.target === backdrop) {
-      hideProfile();
-    }
+    if (event.target === backdrop) hideProfile();
   });
-
-  // KEYBOARD CONTROLS
 
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
 
-    if (!newspaperBackdrop?.classList.contains("is-hidden")) {
-      hideNewspaper();
-    } else if (!comingSoonBackdrop?.classList.contains("is-hidden")) {
-      hideComingSoon();
-    } else if (!giftBackdrop?.classList.contains("is-hidden")) {
-      hideGift();
-    } else if (!momentsBackdrop?.classList.contains("is-hidden")) {
-      hideMoments();
-    } else if (!backdrop?.classList.contains("is-hidden")) {
-      hideProfile();
-    }
+    if (!newspaperBackdrop?.classList.contains("is-hidden")) hideNewspaper();
+    else if (!comingSoonBackdrop?.classList.contains("is-hidden")) hideComingSoon();
+    else if (!giftBackdrop?.classList.contains("is-hidden")) hideGift();
+    else if (!momentsBackdrop?.classList.contains("is-hidden")) hideMoments();
+    else if (!backdrop?.classList.contains("is-hidden")) hideProfile();
   });
-
-  // LOG OUT
 
   logoutButton?.addEventListener("click", async () => {
     if (previewMode) return;
@@ -599,14 +433,11 @@
     logoutButton.disabled = true;
     logoutButton.textContent = "SIGNING OUT…";
 
-    if (client) {
-      await client.auth.signOut();
-    }
+    if (client) await client.auth.signOut();
 
-    location.replace(
-      new URL("./index.html", location.href).href
-    );
+    location.replace(new URL("./index.html", location.href).href);
   });
 
-  refreshProgress();
+  if (!previewMode) refreshProgress();
+  else refreshProgress();
 })();
