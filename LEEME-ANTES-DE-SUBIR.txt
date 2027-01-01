@@ -1,0 +1,22 @@
+BETWEEN TWO PERSPECTIVES — RESTORED PROJECT PACKAGE
+
+This package was rebuilt from the latest project ZIP supplied in the conversation.
+It preserves the project's pages, artwork, styles, creator area, and Supabase files.
+
+Corrections included:
+- Restored the invitation form JavaScript to use the actual #auth-extra element.
+- The invitation screen no longer redirects away automatically because a prior session exists.
+- Password and confirmation fields appear after the invitation code is entered.
+- Removed the duplicate Supabase CDN script include.
+- Corrected the HOME beach background reference to the existing home.png asset.
+- Included Supabase source under supabase/functions/player-auth/ as well as preserving the original root files.
+
+IMPORTANT:
+1. Extract this ZIP. The files inside the Between-Two-Perspectives-RESTABLECIDO folder are the site files.
+2. Upload the contents of that folder to the ROOT of the existing GitHub repository, replacing the matching website files.
+3. Keep the supabase folder in the repository.
+4. Do NOT delete or recreate the Supabase project, do NOT run setup.sql again, and do NOT change Supabase secrets. The deployed backend and existing player account are separate from these static website files.
+5. Never add a service-role key to any frontend file.
+6. After GitHub Pages finishes publishing, open the main site and hard-refresh with Ctrl+F5.
+
+The ZIP cannot verify GitHub Pages deployment or live Supabase credentials; it is a complete corrected source package for upload.
