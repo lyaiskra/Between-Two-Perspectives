@@ -65,7 +65,7 @@ a:focus-visible {
       rgba(243, 235, 221, 0.02) 45%,
       rgba(75, 105, 105, 0.08) 100%
     ),
-    url("./home-background.png") center / cover no-repeat,
+    url("./home.png") center / cover no-repeat,
     linear-gradient(
       180deg,
       #e8c9a6 0%,
