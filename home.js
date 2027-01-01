@@ -4,15 +4,12 @@
 
   const SUPABASE_URL = "https://vqjtuxhrcbjcgbjwtvro.supabase.co";
   const SUPABASE_KEY = "sb_publishable_6lJtqUgFPsRB52U79nS1tw_c0T6g09V";
-
-  const previewMode =
-    new URLSearchParams(location.search).get("preview") === "1";
+  const previewMode = new URLSearchParams(location.search).get("preview") === "1";
 
   const introScreen = document.getElementById("intro-screen");
   const homeScreen = document.getElementById("home-screen");
   const acceptButton = document.getElementById("accept-seu");
   const homeHint = document.getElementById("home-hint");
-
   const openProfile = document.getElementById("open-profile");
   const backdrop = document.getElementById("profile-backdrop");
   const closeProfile = document.getElementById("close-profile");
@@ -30,6 +27,18 @@
   const closeMoments = document.getElementById("close-moments");
   const momentsList = document.getElementById("moments-list");
 
+  const openNewspaper = document.getElementById("open-newspaper");
+  const newspaperBackdrop = document.getElementById("newspaper-backdrop");
+  const closeNewspaper = document.getElementById("close-newspaper");
+
+  const openStories = document.getElementById("open-stories");
+  const comingSoonBackdrop = document.getElementById("coming-soon-backdrop");
+  const closeComingSoon = document.getElementById("close-coming-soon");
+  const comingSoonOk = document.getElementById("coming-soon-ok");
+
+  let navigationReturnFocus = null;
+
+  const ACCEPTED_KEY = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
 
   const EVENT_RECORD = {
@@ -41,7 +50,7 @@
 
   if (!introScreen || !homeScreen || !acceptButton || !homeHint) return;
 
-  // Preview mode never connects to or modifies SEU's real account.
+  // Preview mode never connects to or modifies the real player account.
   const client = !previewMode && window.supabase?.createClient(
     SUPABASE_URL,
     SUPABASE_KEY,
@@ -57,100 +66,160 @@
   let currentUser = null;
   let progressData = {};
   let previewCollected = false;
-
   let homeIsVisible = false;
   let progressReady = previewMode;
-
-  // The gift cannot appear until this becomes true.
-  let giftDelayElapsed = false;
-
   let giftRevealTimer = null;
+  let giftRevealScheduled = false;
   let giftReturnFocus = null;
-
-  // IMPORTANT:
-  // Always start with the character introduction.
-  // Never automatically redirect to HOME on page load.
-  giftButton?.classList.add("is-hidden");
-  giftBackdrop?.classList.add("is-hidden");
-  momentsBackdrop?.classList.add("is-hidden");
-  backdrop?.classList.add("is-hidden");
 
   if (previewMode) {
     document.body.classList.add("preview-mode");
-
-    document.getElementById("preview-banner")
-      ?.classList.remove("is-hidden");
-
+    document.getElementById("preview-banner")?.classList.remove("is-hidden");
     logoutButton?.classList.add("is-hidden");
 
     if (profileStatus) {
       profileStatus.textContent =
-        "Preview only — this is not SEU's saved account.";
+        "Preview only — this is not SEU’s saved account.";
     }
   }
 
-  function hasCollectedGift() {
-    if (previewMode) return previewCollected;
+  // NEW YEAR GIFT
 
-    return (progressData.special_moments || [])
-      .some(item => item.id === EVENT_ID);
-  }
-
-  // The gift is visible ONLY if all four conditions are met.
   function showHomeEvent() {
     if (!giftButton) return;
 
-    const canShow =
-      homeIsVisible &&
-      progressReady &&
-      giftDelayElapsed &&
-      !hasCollectedGift();
+    const collected = previewMode
+      ? previewCollected
+      : (progressData.special_moments || []).some(
+          item => item.id === EVENT_ID
+        );
 
-    giftButton.classList.toggle("is-hidden", !canShow);
+    giftButton.classList.toggle(
+      "is-hidden",
+      !homeIsVisible || !progressReady || collected
+    );
   }
 
-  // Wait until HOME has appeared and its entrance animation is over.
   function scheduleHomeEvent() {
     showHomeEvent();
 
-    if (!homeIsVisible || !progressReady || giftRevealTimer) {
-      return;
-    }
+    if (!homeIsVisible || !progressReady || giftRevealScheduled) return;
 
-    if (hasCollectedGift()) return;
+    const collected = previewMode
+      ? previewCollected
+      : (progressData.special_moments || []).some(
+          item => item.id === EVENT_ID
+        );
 
+    if (collected) return;
+
+    giftRevealScheduled = true;
+
+    // Let HOME finish its entrance before showing the gift.
     giftRevealTimer = setTimeout(() => {
-      giftDelayElapsed = true;
-      giftRevealTimer = null;
-
-      showHomeEvent();
+      if (homeIsVisible && progressReady) {
+        showHomeEvent();
+      }
     }, 2200);
   }
 
-  // Called only when SEU presses I CHOOSE SEU.
   function revealHome() {
-    if (homeIsVisible) return;
-
     introScreen.classList.add("is-hidden");
     homeScreen.classList.remove("is-hidden");
 
     homeIsVisible = true;
-    giftDelayElapsed = false;
-
     scheduleHomeEvent();
   }
 
-  // The player must choose SEU to enter HOME.
   acceptButton.addEventListener("click", () => {
+    if (!previewMode) {
+      try {
+        localStorage.setItem(ACCEPTED_KEY, "yes");
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
     revealHome();
   });
 
-  // Small messages for unfinished navigation buttons.
-  document.querySelectorAll("[data-note]").forEach(button => {
-    button.addEventListener("click", () => {
-      homeHint.textContent = button.dataset.note;
-    });
+  // THE NEWSPAPER
+
+  function showNewspaper() {
+    navigationReturnFocus = openNewspaper;
+
+    newspaperBackdrop?.classList.remove("is-hidden");
+    newspaperBackdrop?.setAttribute("aria-hidden", "false");
+
+    closeNewspaper?.focus();
+  }
+
+  function hideNewspaper() {
+    newspaperBackdrop?.classList.add("is-hidden");
+    newspaperBackdrop?.setAttribute("aria-hidden", "true");
+
+    if (
+      navigationReturnFocus &&
+      document.contains(navigationReturnFocus)
+    ) {
+      navigationReturnFocus.focus();
+    }
+  }
+
+  openNewspaper?.addEventListener("click", showNewspaper);
+  closeNewspaper?.addEventListener("click", hideNewspaper);
+
+  newspaperBackdrop?.addEventListener("click", event => {
+    if (event.target === newspaperBackdrop) {
+      hideNewspaper();
+    }
   });
+
+  // STORIES — COMING SOON
+
+  function showComingSoon() {
+    navigationReturnFocus = openStories;
+
+    comingSoonBackdrop?.classList.remove("is-hidden");
+    comingSoonBackdrop?.setAttribute("aria-hidden", "false");
+
+    comingSoonOk?.focus();
+  }
+
+  function hideComingSoon() {
+    comingSoonBackdrop?.classList.add("is-hidden");
+    comingSoonBackdrop?.setAttribute("aria-hidden", "true");
+
+    if (
+      navigationReturnFocus &&
+      document.contains(navigationReturnFocus)
+    ) {
+      navigationReturnFocus.focus();
+    }
+  }
+
+  openStories?.addEventListener("click", showComingSoon);
+  closeComingSoon?.addEventListener("click", hideComingSoon);
+  comingSoonOk?.addEventListener("click", hideComingSoon);
+
+  comingSoonBackdrop?.addEventListener("click", event => {
+    if (event.target === comingSoonBackdrop) {
+      hideComingSoon();
+    }
+  });
+
+  // Restore the normal introduction when appropriate.
+  if (!previewMode) {
+    try {
+      if (localStorage.getItem(ACCEPTED_KEY) === "yes") {
+        revealHome();
+      }
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  // SUPABASE PROGRESS
 
   async function getProgress() {
     if (previewMode) {
@@ -186,6 +255,8 @@
 
     return { data, user };
   }
+
+  // SPECIAL MOMENTS COLLECTION
 
   function renderMoments() {
     if (!momentsList) return;
@@ -239,15 +310,16 @@
   async function refreshProgress() {
     if (previewMode) {
       document.getElementById("chapter-count").textContent = "0";
-      document.getElementById("memory-count").textContent =
-        previewCollected ? "1" : "0";
-
+      document.getElementById("memory-count").textContent = "0";
       document.getElementById("achievement-count").textContent = "0";
 
       document.getElementById("profile-progress-text").textContent =
         "Demo profile — chapters and memories will appear here as the story is built.";
 
       progressReady = true;
+
+      document.getElementById("memory-count").textContent =
+        String(previewCollected ? 1 : 0);
 
       renderMoments();
       scheduleHomeEvent();
@@ -285,7 +357,6 @@
       console.warn("Progress could not be loaded", error);
 
       progressReady = false;
-
       showHomeEvent();
 
       if (profileStatus) {
@@ -294,6 +365,8 @@
       }
     }
   }
+
+  // LETTER MODAL
 
   function showGift(asMemory = false, returnFocus = giftButton) {
     giftReturnFocus = returnFocus;
@@ -316,7 +389,6 @@
     if (collectGiftButton) {
       collectGiftButton.classList.toggle("is-hidden", asMemory);
       collectGiftButton.disabled = false;
-      collectGiftButton.textContent = "COLLECT ♡";
     }
 
     if (giftStatus) {
@@ -335,7 +407,10 @@
     giftBackdrop?.classList.add("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "true");
 
-    if (giftReturnFocus && document.contains(giftReturnFocus)) {
+    if (
+      giftReturnFocus &&
+      document.contains(giftReturnFocus)
+    ) {
       giftReturnFocus.focus();
     } else if (
       giftButton &&
@@ -363,24 +438,26 @@
     openMoments?.focus();
   }
 
-  giftButton?.addEventListener("click", () => {
-    showGift(false, giftButton);
-  });
-
+  giftButton?.addEventListener("click", showGift);
   closeGift?.addEventListener("click", hideGift);
 
   giftBackdrop?.addEventListener("click", event => {
-    if (event.target === giftBackdrop) hideGift();
+    if (event.target === giftBackdrop) {
+      hideGift();
+    }
   });
 
   openMoments?.addEventListener("click", showMoments);
   closeMoments?.addEventListener("click", hideMoments);
 
   momentsBackdrop?.addEventListener("click", event => {
-    if (event.target === momentsBackdrop) hideMoments();
+    if (event.target === momentsBackdrop) {
+      hideMoments();
+    }
   });
 
-  // COLLECT: save the letter permanently to SEU's account.
+  // COLLECT THE LETTER
+
   collectGiftButton?.addEventListener("click", async () => {
     collectGiftButton.disabled = true;
 
@@ -388,7 +465,6 @@
       giftStatus.textContent = "Saving your letter…";
     }
 
-    // Preview only: simulate collection without touching Supabase.
     if (previewMode) {
       previewCollected = true;
       progressReady = true;
@@ -402,7 +478,6 @@
       renderMoments();
 
       document.getElementById("memory-count").textContent = "1";
-
       collectGiftButton.textContent = "COLLECTED ✓";
 
       return;
@@ -429,16 +504,15 @@
 
       const { error } = await client
         .from("player_progress")
-        .upsert(
-          {
-            user_id: currentUser.id,
-            current_chapter: data?.current_chapter ?? null,
-            current_checkpoint: data?.current_checkpoint ?? null,
-            progress_data: updated,
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: "user_id" }
-        );
+        .upsert({
+          user_id: currentUser.id,
+          current_chapter: data?.current_chapter ?? null,
+          current_checkpoint: data?.current_checkpoint ?? null,
+          progress_data: updated,
+          updated_at: new Date().toISOString()
+        }, {
+          onConflict: "user_id"
+        });
 
       if (error) throw error;
 
@@ -473,12 +547,13 @@
     }
   });
 
+  // PLAYER PROFILE
+
   function showProfile() {
     backdrop?.classList.remove("is-hidden");
     backdrop?.setAttribute("aria-hidden", "false");
 
     refreshProgress();
-
     closeProfile?.focus();
   }
 
@@ -493,13 +568,21 @@
   closeProfile?.addEventListener("click", hideProfile);
 
   backdrop?.addEventListener("click", event => {
-    if (event.target === backdrop) hideProfile();
+    if (event.target === backdrop) {
+      hideProfile();
+    }
   });
+
+  // KEYBOARD CONTROLS
 
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
 
-    if (!giftBackdrop?.classList.contains("is-hidden")) {
+    if (!newspaperBackdrop?.classList.contains("is-hidden")) {
+      hideNewspaper();
+    } else if (!comingSoonBackdrop?.classList.contains("is-hidden")) {
+      hideComingSoon();
+    } else if (!giftBackdrop?.classList.contains("is-hidden")) {
       hideGift();
     } else if (!momentsBackdrop?.classList.contains("is-hidden")) {
       hideMoments();
@@ -507,6 +590,8 @@
       hideProfile();
     }
   });
+
+  // LOG OUT
 
   logoutButton?.addEventListener("click", async () => {
     if (previewMode) return;
@@ -523,8 +608,5 @@
     );
   });
 
-  // Load progress, but do NOT reveal HOME automatically.
-  // The player must press I CHOOSE SEU first.
   refreshProgress();
-
 })();
