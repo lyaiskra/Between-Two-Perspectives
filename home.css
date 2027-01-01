@@ -1039,3 +1039,34 @@ a:focus-visible {
     height: 96px;
   }
 }
+/* RESTORE DARK PURPLE PALETTE — SEU */
+
+.intro-screen {
+    background: rgba(25, 18, 35, 0.30) !important;
+}
+
+.intro-card {
+    background: #261c30 !important;
+    border-color: #d99aa9 !important;
+    color: #F3EBDD !important;
+}
+
+.character-image {
+    background: radial-gradient(circle, #59404a, #211a2a 72%) !important;
+    border-color: #D99A78 !important;
+}
+
+.profile-backdrop {
+    background: rgba(20, 16, 29, 0.78) !important;
+}
+
+.profile-card {
+    background: #261c30 !important;
+    color: #F3EBDD !important;
+    border-color: #d99aa9 !important;
+}
+
+.profile-portrait {
+    background: radial-gradient(circle, #59404a, #211a2a 72%) !important;
+    border-color: #D99A78 !important;
+}
