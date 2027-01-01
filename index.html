@@ -23,6 +23,7 @@
 </head>
 
 <body>
+
   <main class="game">
 
     <section class="room-scene">
@@ -40,7 +41,11 @@
           A little world made for two.
         </p>
 
-        <form class="invitation-form" id="invitation-form">
+        <form
+          class="invitation-form"
+          id="invitation-form"
+          novalidate
+        >
 
           <label for="invitation-code">
             ENTER YOUR INVITATION CODE
@@ -54,7 +59,7 @@
             required
           >
 
-          <div class="auth-extra is-hidden">
+          <div class="auth-extra" id="new-account-fields">
 
             <label for="new-password">
               PERSONAL PASSWORD
@@ -72,13 +77,13 @@
             <div id="confirm-wrap" class="is-hidden">
 
               <label for="confirm-password">
-                CONFIRM YOUR PASSWORD
+                CONFIRM PASSWORD (FIRST VISIT ONLY)
               </label>
 
               <input
                 type="password"
                 id="confirm-password"
-                placeholder="Enter your password again"
+                placeholder="Confirm your new password"
                 minlength="8"
                 autocomplete="new-password"
               >
@@ -90,12 +95,14 @@
           <p
             id="auth-hint"
             class="auth-hint"
-            aria-live="polite"
           >
-            First visit? Enter your invitation code to create your account.
+            Enter your invitation code to continue.
           </p>
 
-          <button id="unlock-button" type="submit">
+          <button
+            id="unlock-button"
+            type="submit"
+          >
             CONTINUE
           </button>
 
@@ -128,5 +135,6 @@
     </div>
 
   </main>
+
 </body>
 </html>
