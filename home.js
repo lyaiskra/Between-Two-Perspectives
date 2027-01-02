@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -55,7 +56,6 @@
   }
 
   // PREVIEW MODE
-  // This mode never connects to or modifies the real player account.
 
   const client = !previewMode && window.supabase?.createClient(
     SUPABASE_URL,
@@ -83,6 +83,7 @@
   let giftReturnFocus = null;
 
   if (previewMode) {
+    introScreen.classList.remove("is-hidden");
     document.body.classList.add("preview-mode");
 
     document.getElementById("preview-banner")
@@ -326,8 +327,8 @@
       card.className = "moment-item";
 
       const image = document.createElement("img");
-      image.src = "./new-year-letter.png";
-      image.alt = "Pixel-art New Year's letter";
+      image.src = "./special-moment-cover.png";
+      image.alt = "Pixel-art pink envelope with a heart seal";
 
       const title = document.createElement("span");
       title.textContent = item.title || "A Special Moment";
@@ -351,11 +352,6 @@
 
   async function refreshProgress() {
     if (previewMode) {
-      // Preview must show the character introduction.
-      introScreen.classList.remove("is-hidden");
-      homeScreen.classList.add("is-hidden");
-      homeIsVisible = false;
-
       document.getElementById("chapter-count").textContent = "0";
       document.getElementById("memory-count").textContent = "0";
       document.getElementById("achievement-count").textContent = "0";
@@ -389,14 +385,9 @@
       }
 
       if (hasAcceptedCharacter) {
-        // The intro starts hidden in home.html.
-        // This prevents it from flashing while the choice is checked.
         revealHome();
       } else {
-        // First visit for this account: show the character choice.
-        homeScreen.classList.add("is-hidden");
         introScreen.classList.remove("is-hidden");
-        homeIsVisible = false;
       }
 
       document.getElementById("chapter-count").textContent =
@@ -425,11 +416,7 @@
       console.warn("Progress could not be loaded", error);
 
       progressReady = false;
-
-      // If the session cannot be verified, don't leave both screens hidden.
-      homeScreen.classList.add("is-hidden");
       introScreen.classList.remove("is-hidden");
-      homeIsVisible = false;
 
       showHomeEvent();
 
@@ -478,7 +465,6 @@
         : "";
     }
 
-    // Hide the gift box while the letter is open.
     giftButton?.classList.add("is-hidden");
 
     giftBackdrop?.classList.remove("is-hidden");
@@ -493,7 +479,6 @@
     giftBackdrop?.classList.add("is-hidden");
     giftBackdrop?.setAttribute("aria-hidden", "true");
 
-    // The gift returns only if it has not been collected.
     showHomeEvent();
 
     if (
@@ -562,8 +547,6 @@
       giftStatus.textContent = "Saving your letter…";
     }
 
-    // PREVIEW: simulated collection only.
-
     if (previewMode) {
       previewCollected = true;
       progressReady = true;
@@ -582,8 +565,6 @@
 
       return;
     }
-
-    // REAL ACCOUNT: save the letter in Supabase.
 
     try {
       const { data } = await getProgress();
