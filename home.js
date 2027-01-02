@@ -252,9 +252,6 @@
     }
   });
 
-  // The character choice is checked only after Supabase identifies the player.
-  // Each authenticated user has an independent choice in this browser.
-
   // LOAD PLAYER PROGRESS
 
   async function getProgress() {
@@ -354,6 +351,11 @@
 
   async function refreshProgress() {
     if (previewMode) {
+      // Preview must show the character introduction.
+      introScreen.classList.remove("is-hidden");
+      homeScreen.classList.add("is-hidden");
+      homeIsVisible = false;
+
       document.getElementById("chapter-count").textContent = "0";
       document.getElementById("memory-count").textContent = "0";
       document.getElementById("achievement-count").textContent = "0";
@@ -387,7 +389,14 @@
       }
 
       if (hasAcceptedCharacter) {
+        // The intro starts hidden in home.html.
+        // This prevents it from flashing while the choice is checked.
         revealHome();
+      } else {
+        // First visit for this account: show the character choice.
+        homeScreen.classList.add("is-hidden");
+        introScreen.classList.remove("is-hidden");
+        homeIsVisible = false;
       }
 
       document.getElementById("chapter-count").textContent =
@@ -416,6 +425,11 @@
       console.warn("Progress could not be loaded", error);
 
       progressReady = false;
+
+      // If the session cannot be verified, don't leave both screens hidden.
+      homeScreen.classList.add("is-hidden");
+      introScreen.classList.remove("is-hidden");
+      homeIsVisible = false;
 
       showHomeEvent();
 
@@ -517,7 +531,6 @@
   }
 
   // GIFT BUTTON EVENT
-  // The click event must not be passed as the asMemory argument.
 
   giftButton?.addEventListener("click", () => {
     showGift(false, giftButton);
