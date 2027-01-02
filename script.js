@@ -22,7 +22,10 @@
     !confirmInput || !confirmWrap || !button || !error ||
     !hint || !transition || !window.supabase?.createClient
   ) {
-    if (error) error.textContent = "Account service could not load. Please refresh the page.";
+    console.error("Player authentication could not initialize.");
+    if (error) {
+      error.textContent = "Account service could not load. Please refresh the page.";
+    }
     return;
   }
 
@@ -43,16 +46,18 @@
   let accountExists = false;
 
   async function checkExistingSession() {
-    const { data: { session } } = await client.auth.getSession();
+    const { data, error: sessionError } = await client.auth.getSession();
 
-    if (session) {
+    if (sessionError) throw sessionError;
+
+    if (data.session) {
       window.location.replace(
         new URL("./home.html", location.href).href
       );
     }
   }
 
-  checkExistingSession().catch(console.warn);
+  checkExistingSession().catch(console.error);
 
   function resetForm() {
     stage = "code";
@@ -115,7 +120,6 @@
     error.textContent = "";
 
     try {
-      // STEP 1: Check the account before showing password fields.
       if (stage === "code") {
         button.textContent = "CHECKING...";
 
@@ -125,8 +129,8 @@
         });
 
         accountExists = result.accountExists === true;
-        newFields.classList.remove("is-hidden");
 
+        newFields.classList.remove("is-hidden");
         passwordInput.required = true;
 
         if (accountExists) {
@@ -151,7 +155,6 @@
         return;
       }
 
-      // STEP 2: Authenticate the player.
       const password = passwordInput.value;
       const confirmPassword = confirmInput.value;
 
@@ -201,9 +204,9 @@
       }, 850);
 
     } catch (err) {
-      console.error("Player authentication failed", err);
-
+      console.error("Player authentication failed:", err);
       error.textContent = err.message || "Something went wrong.";
+
       button.textContent =
         stage === "code"
           ? "CONTINUE"
