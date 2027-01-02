@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -40,7 +39,7 @@
 
   let navigationReturnFocus = null;
 
-  const ACCEPTED_KEY = "btp_seu_character_accepted";
+  const ACCEPTED_KEY_PREFIX = "btp_seu_character_accepted";
   const EVENT_ID = "new-year-2027-letter";
 
   const EVENT_RECORD = {
@@ -162,12 +161,26 @@
     scheduleHomeEvent();
   }
 
+  // EACH ACCOUNT HAS ITS OWN CHARACTER ACCEPTANCE
+
+  function getAcceptedKey(user) {
+    if (!user?.id) return null;
+    return `${ACCEPTED_KEY_PREFIX}:${user.id}`;
+  }
+
   acceptButton.addEventListener("click", () => {
     if (!previewMode) {
+      const acceptedKey = getAcceptedKey(currentUser);
+
+      if (!acceptedKey) {
+        homeHint.textContent = "Your account is still loading. Please wait a moment.";
+        return;
+      }
+
       try {
-        localStorage.setItem(ACCEPTED_KEY, "yes");
+        localStorage.setItem(acceptedKey, "yes");
       } catch (error) {
-        console.warn(error);
+        console.warn("The character choice could not be saved.", error);
       }
     }
 
@@ -239,17 +252,8 @@
     }
   });
 
-  // RESTORE HOME IF THE PLAYER ALREADY ACCEPTED SEU
-
-  if (!previewMode) {
-    try {
-      if (localStorage.getItem(ACCEPTED_KEY) === "yes") {
-        revealHome();
-      }
-    } catch (error) {
-      console.warn(error);
-    }
-  }
+  // The character choice is checked only after Supabase identifies the player.
+  // Each authenticated user has an independent choice in this browser.
 
   // LOAD PLAYER PROGRESS
 
@@ -369,8 +373,22 @@
     }
 
     try {
-      const { data } = await getProgress();
+      const { data, user } = await getProgress();
       const d = progressData;
+      const acceptedKey = getAcceptedKey(user);
+
+      let hasAcceptedCharacter = false;
+
+      try {
+        hasAcceptedCharacter =
+          acceptedKey !== null && localStorage.getItem(acceptedKey) === "yes";
+      } catch (storageError) {
+        console.warn("The character choice could not be read.", storageError);
+      }
+
+      if (hasAcceptedCharacter) {
+        revealHome();
+      }
 
       document.getElementById("chapter-count").textContent =
         String((d.completed_chapters || []).length);
