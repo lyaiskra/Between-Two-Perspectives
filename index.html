@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#20243D">
+  <title>Between Two Perspectives</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./script.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <section class="room-scene">
+      <div class="invitation-screen">
+        <p class="game-eyebrow">WELCOME TO</p>
+        <h1>Between Two<br>Perspectives</h1>
+        <p class="game-subtitle">A little world made for two.</p>
+
+        <form class="invitation-form" id="invitation-form">
+          <label for="invitation-code">ENTER YOUR INVITATION CODE</label>
+          <input type="password" id="invitation-code" placeholder="Enter code..." autocomplete="off" required>
+          <div id="new-account-fields" class="auth-extra">
+            <label for="new-password">PERSONAL PASSWORD</label>
+            <input type="password" id="new-password" placeholder="Enter your password" minlength="8" autocomplete="current-password" required>
+            <div id="confirm-wrap" class="is-hidden">
+              <label for="confirm-password">CONFIRM YOUR PASSWORD</label>
+              <input type="password" id="confirm-password" placeholder="Create password again" minlength="8" autocomplete="new-password">
+            </div>
+          </div>
+          <p id="auth-hint" class="auth-hint">First visit? Enter your invitation code to create your account.</p>
+          <button id="unlock-button" type="submit">CONTINUE</button>
+          <p id="error-message" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <div id="transition-screen" class="transition-screen" aria-hidden="true">
+      <div class="transition-content">
+        <p>YOUR STORY IS WAITING...</p>
+        <span>✦</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
