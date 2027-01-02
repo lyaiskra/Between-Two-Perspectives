@@ -1,43 +1,34 @@
-    inset: 0;
 
-    width: min(92%, 850px);
-    height: auto;
-
-    margin: auto;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-    color: var(--cream);
-
-    /* Sin panel ni fondo encima de la ilustración */
-    background: transparent;
-    border: none;
-    box-shadow: none;
-
-    padding: 24px 16px;
+:root {
+    --cream: #F3EBDD;
+    --sage: #A9C5A0;
+    --forest: #526B50;
+    --terracotta: #D99A78;
+    --butter: #E9C982;
+    --night: #20243D;
 }
 
-/* SMALL INTRO TEXT */
-
-.game-eyebrow {
-    color: var(--butter);
-    font-family: 'Press Start 2P', monospace;
-
-    font-size: clamp(9px, 1vw, 13px);
-    line-height: 1.8;
-
-    margin-bottom: 22px;
-
-    text-shadow:
-        2px 2px 0 var(--night),
-        -1px -1px 0 var(--night);
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-/* MAIN TITLE */
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
 
-.invitation-screen h1 {
-    color: var(--cream);
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: var(--night);
+    font-family: 'VT323', monospace;
+}
+
+.game {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
